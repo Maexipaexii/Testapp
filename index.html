@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Zeiten</title>
 <style>
-:root{--bg:#F2F8F8;--surf:#fff;--ink:#0A2431;--mut:#678390;--hair:#DCE8EA;--ac:#0A8F94;--on:#fff;--pn:#0B3A47;--pt:#EAF6F7;--pm:#8FB8C0;--pa:#78E6D8;--gold:#A8741A;--bad:#C0392B;--serif:ui-serif,"New York",Georgia,serif;color-scheme:light dark}
+:root{--bg:#F2F8F8;--surf:#fff;--ink:#0A2431;--mut:#678390;--hair:#DCE8EA;--ac:#0A8F94;--on:#fff;--pn:#0B3A47;--pt:#EAF6F7;--pm:#8FB8C0;--pa:#78E6D8;--pn2:#082C38;--pl:rgba(255,255,255,.12);--gold:#A8741A;--bad:#C0392B;--serif:ui-serif,"New York",Georgia,serif;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#061219;--surf:#0D1E27;--ink:#E8F2F4;--mut:#86A5AF;--hair:#1A323D;--ac:#5FDCCF;--on:#05242C;--pn:#0D2F3B;--gold:#E3B65B;--bad:#FF8A78}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #tabs{display:flex;gap:24px;margin-bottom:18px;border-bottom:1px solid var(--hair);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .tab{padding:6px 0 11px;margin-bottom:-1px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}
 .tab[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
-.panel{background:linear-gradient(160deg,var(--pn),#082C38);color:var(--pt);border-radius:26px;padding:24px 20px 0;overflow:hidden}
+.panel{background-color:var(--pn);background-image:var(--ph,none),linear-gradient(160deg,var(--pn),var(--pn2));background-size:cover;background-position:center;color:var(--pt);border-radius:26px;padding:24px 20px 0;overflow:hidden}
 .lbl{color:var(--pm);font-size:14px}
 .big{font-family:var(--serif);font-size:64px;font-weight:500;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;margin-top:2px}
 .sub{font-weight:600;margin-top:8px}
@@ -39,10 +39,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chart{margin-top:18px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .axis{display:flex;justify-content:space-between;color:var(--pm);font-size:12px;margin-top:6px}
-.stats{display:flex;margin:16px -20px 0;border-top:1px solid rgba(255,255,255,.12)}
+.stats{display:flex;margin:16px -20px 0;border-top:1px solid var(--pl)}
 .st{flex:1;min-width:0;padding:12px 12px 15px;text-align:left}
 .st:first-child{padding-left:20px}
-.st+.st{border-left:1px solid rgba(255,255,255,.12)}
+.st+.st{border-left:1px solid var(--pl)}
 .st span{display:block}
 .st .k{color:var(--pm);font-size:12px}
 .st .v{font-family:var(--serif);font-size:20px;font-variant-numeric:tabular-nums}
@@ -91,13 +91,83 @@ dialog input,dialog select{display:block;margin-top:6px}
 .err{color:var(--bad);font-size:14px;min-height:1.2em;margin:10px 0 0}
 .save{display:block;width:100%;margin-top:8px;padding:14px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:700;font-size:17px}
 .save.alt{background:none;color:var(--ac);border:1px solid var(--hair)}
+
+.rd{display:inline-block;min-width:1.5em;padding:0 5px;border-radius:6px;background:var(--hair);color:var(--ink);font-size:12px;font-weight:700;text-align:center;line-height:1.5;vertical-align:1px}
+.panel .rd{background:var(--pl);color:var(--pt)}
+#fr{margin-top:12px}
+.sec{margin:22px 0 8px;font-weight:600}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themes button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--surf);text-align:left;font-weight:600;font-size:15px}
+.themes button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.themes i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid var(--hair)}
+.accs{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.accs button{width:34px;height:34px;border-radius:50%}
+.accs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.accs .std{width:auto;height:auto;padding:6px 4px;border-radius:0;font-weight:600;color:var(--ac)}
+.accs .std[aria-pressed=true]{box-shadow:none;text-decoration:underline}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.sw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.2,1)}
+.sw.open{grid-template-rows:1fr}
+.clip{overflow:hidden;min-height:0}
+.splits{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .32s cubic-bezier(.3,.7,.2,1)}
+.sw.open .splits{opacity:1;transform:none}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{clip-path:inset(-12px 100% -12px 0)}to{clip-path:inset(-12px -12px -12px 0)}}
+@keyframes sheet{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+.panel.in{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.panel.in .chart svg{animation:reveal 1s cubic-bezier(.3,.6,.2,1) .15s both}
+ul.in>li{animation:rise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*30ms)}
+dialog[open]{animation:sheet .35s cubic-bezier(.2,.85,.25,1)}
+dialog[open]::backdrop{animation:fade .3s ease}
+.fab,.round,.save,.themes button,.pill button,.tab{transition:transform .15s,background-color .2s,color .2s}
+.fab:active,.round:active,.save:active,.themes button:active,.pill button:active{transform:scale(.95)}
+.chart{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mk{opacity:0;transition:opacity .15s}
+.mk line{stroke:var(--pt);stroke-opacity:.55;stroke-width:1}
+.mk circle{fill:var(--pn);stroke:var(--pa);stroke-width:2.5}
+.mk.mv{transition:opacity .15s,transform .12s ease-out}
+.mk.mv circle{transition:transform .12s ease-out}
+.tip{position:absolute;top:-10px;left:0;transform:translateY(-100%);background:var(--pt);color:var(--pn);padding:7px 12px;border-radius:12px;font-size:13px;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:2}
+.tip.on{opacity:1}
+.tip b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.tip small{font-size:12px;font-weight:600;opacity:.7}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.cand{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--ink);font-size:16px}
+dialog input[type=checkbox]{width:22px;height:22px;padding:0;margin:2px 0 0;flex:none;accent-color:var(--ac)}
+.cand b{display:block;font-family:var(--serif);font-size:21px;font-weight:500;font-variant-numeric:tabular-nums}
+.cand small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+
+.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.lw{width:100%;max-width:360px}
+.locked main,.locked .fab{display:none}
+.row.mr{grid-template-columns:1fr auto}
+.splits.mt{grid-template-columns:1fr;gap:12px}
+.ms{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.star{color:var(--gold)}
+.pt{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:8px 14px;margin-top:18px;font-variant-numeric:tabular-nums}
+.pt .h{color:var(--mut);font-size:12px;font-weight:600}
+.pt span{font-family:var(--serif);font-size:18px}
+.pt .m{color:var(--mut);font-family:-apple-system,system-ui,sans-serif;font-size:14px}
+.big2{font-family:var(--serif);font-size:52px;line-height:1.1;margin-top:18px;font-variant-numeric:tabular-nums}
+
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+html,body{overflow-x:hidden}
+body:has(dialog[open]),body.locked{overflow:hidden}
+#tabs{position:relative;gap:20px;overflow-y:hidden;overscroll-behavior:contain;scroll-snap-type:x proximity}
+.tab{flex:none;margin-bottom:0;padding:6px 0 10px;font-size:15px;scroll-snap-align:start}
+dialog{padding-top:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog header{position:sticky;top:0;z-index:2;background:var(--bg);padding:20px 0 12px;margin-bottom:2px}
+#dlg,#md,#lxd,#cd{height:90vh;height:90dvh}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <div class="pill" id="bahn" role="group" aria-label="Bahn"><button data-b="Langbahn">Langbahn</button><button data-b="Kurzbahn">Kurzbahn</button></div>
-    <button class="round" id="menu" aria-label="Backup">⋯</button>
+    <button class="round" id="menu" aria-label="Einstellungen">⋯</button>
   </div>
   <nav id="tabs" role="tablist" aria-label="Strecke"></nav>
   <section id="hero"></section>
@@ -118,7 +188,8 @@ dialog input,dialog select{display:block;margin-top:6px}
     <label>Anzahl Zwischenzeiten (je 50m, bei 100m sind es 2)<input id="nc" inputmode="numeric" value="2"></label>
   </div>
   <label>Datum<input type="date" id="fd"></label>
-  <label>Wettkampf<input id="fw" list="wl" autocomplete="off" placeholder="z. B. DM Vorlauf"></label>
+  <label>Wettkampf<input id="fw" list="wl" autocomplete="off" placeholder="z. B. DM"></label>
+  <div class="pill" id="fr" role="group" aria-label="Lauf"><button type="button" data-r="">Ohne</button><button type="button" data-r="V">V Vorlauf</button><button type="button" data-r="F">F Finale</button></div>
   <datalist id="wl"></datalist>
   <div id="ft"></div>
   <p class="hint">Nur Ziffern eintippen, zum Beispiel 21836 für 2:18,36. Zwischenzeiten sind optional. nach 100m, nach 150m und zweite 100m rechnet die App selbst aus.</p>
@@ -139,21 +210,105 @@ dialog input,dialog select{display:block;margin-top:6px}
 </dialog>
 
 <dialog id="md" aria-labelledby="mh">
-  <header><h2 id="mh">Backup</h2><button type="button" id="mc" class="link">Schließen</button></header>
-  <p class="hint">Speichere deine eigenen Zeiten, Ziele und Strecken als Datei, zum Beispiel in iCloud Drive. Beim Laden werden die Daten auf diesem Gerät ersetzt.</p>
+  <header><h2 id="mh">Einstellungen</h2><button type="button" id="mc" class="link">Fertig</button></header>
+  <p class="sec">Profile</p>
+  <div id="pfl" class="themes"></div>
+  <div class="two"><button class="save alt" id="pfn">Neues Profil</button><button class="save alt" id="pfp">Profil bearbeiten</button></div>
+  <button class="link wide" id="pfx" hidden>Dieses Profil löschen</button>
+  <p class="hint">Profile und Passwort gelten nur auf diesem Gerät. Das Passwort sperrt nur die App-Oberfläche, die Daten selbst werden nicht verschlüsselt.</p>
+  <p class="sec">Design</p>
+  <div id="th" class="themes"></div>
+  <p class="sec">Akzentfarbe</p>
+  <div id="ac" class="accs"></div>
+  <p class="sec">Foto in der Bestzeit-Fläche</p>
+  <div class="two"><button class="save alt" id="pp">Foto wählen</button><button class="save alt" id="px">Entfernen</button></div>
+  <input type="file" id="ph" accept="image/*" hidden>
+  <p class="hint">Das Foto wird verkleinert und nur auf diesem Gerät gespeichert.</p>
+  <p class="sec">Werkzeuge</p>
+  <div class="two"><button class="save alt" id="tp">Rennplan</button><button class="save alt" id="tc">Umrechner</button></div>
+  <p class="sec">Protokoll importieren</p>
+  <p class="hint">Liest Ergebnisdateien im Lenex-Format (.lxf oder .lef) ein und sucht darin deinen Namen.</p>
+  <button class="save alt" id="lx">Protokoll importieren</button>
+  <p class="sec">Backup</p>
+  <p class="hint">Speichere deine eigenen Zeiten, Ziele, Strecken und dein Design als Datei, zum Beispiel in iCloud Drive. Beim Laden werden die Daten auf diesem Gerät ersetzt.</p>
   <button class="save" id="ex">Backup speichern</button>
   <button class="save alt" id="im">Backup laden</button>
+  <button class="save alt" id="csv">Als CSV exportieren (Excel)</button>
   <input type="file" id="imp" accept="application/json,.json" hidden>
 </dialog>
 
+<div id="lock" class="lock" hidden><div class="lw">
+  <h2 id="lkn"></h2>
+  <p class="hint">Dieses Profil ist mit einem Passwort geschützt.</p>
+  <label>Passwort<input id="lkp" type="password" autocomplete="off"></label>
+  <p id="lke" class="err" role="alert"></p>
+  <button class="save" id="lko">Entsperren</button>
+  <div id="lks"></div>
+</div></div>
+
+<dialog id="pfd" aria-labelledby="pfh">
+<form id="pff" novalidate>
+  <header><h2 id="pfh">Neues Profil</h2><button type="button" id="pfc" class="link">Abbrechen</button></header>
+  <label>Name<input id="pfname" maxlength="30" autocomplete="off"></label>
+  <label>Passwort (optional, mindestens 4 Zeichen)<input id="pfpw" type="password" autocomplete="off"></label>
+  <p id="pfe" class="err" role="alert"></p>
+  <button class="save" type="submit">Speichern</button>
+  <button type="button" id="pfrm" class="link wide" hidden>Passwort entfernen</button>
+</form>
+</dialog>
+
+<dialog id="cd" aria-labelledby="ch">
+  <header><h2 id="ch">Rechner</h2><button type="button" id="cc" class="link">Schließen</button></header>
+  <div class="pill" id="cm" role="group" aria-label="Rechner"><button data-c="plan">Rennplan</button><button data-c="conv">Umrechner</button></div>
+  <div id="cb"></div>
+</dialog>
+
+<dialog id="lxd" aria-labelledby="lxh">
+  <header><h2 id="lxh">Protokoll importieren</h2><button type="button" id="lxc" class="link">Schließen</button></header>
+  <label>Dein Name im Protokoll<input id="lxn" placeholder="Vorname Nachname" autocomplete="off" autocapitalize="words"></label>
+  <button class="save alt" id="lxp">Datei wählen</button>
+  <input type="file" id="lxf" hidden>
+  <label id="lxwl" hidden>Wettkampfname (kannst du ändern)<input id="lxw" autocomplete="off"></label>
+  <p class="hint" id="lxs"></p>
+  <div id="lxl"></div>
+  <button class="save" id="lxok" hidden>Ausgewählte übernehmen</button>
+</dialog>
+
 <script>
-const BASE = [{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4","zweite 100m"],"rows":[{"d":"2026-04-26","w":"DM Vorlauf","e":139.89,"v":[31.44,36.07,67.51,35.87,103.38,36.51,72.38]},{"d":"2026-06-12","w":"DJM Finale","e":138.36,"v":[31.22,35.03,66.25,36.04,102.29,36.07,72.11]},{"d":"2026-06-12","w":"DJM Vorlauf","e":140.29,"v":[31.56,35.92,67.48,36.21,103.69,36.6,72.81]},{"d":"2026-02-28","w":"S&F Vorlauf","e":141.11,"v":[32.32,36.11,68.43,36.39,104.82,36.29,72.68]},{"d":"2025-05-04","w":"DM Vorlauf","e":141.74,"v":[31.99,35.98,67.97,36.4,104.37,37.37,73.77]},{"d":"2025-05-04","w":"DM Finale","e":140.82,"v":[31.36,35.75,67.11,36.56,103.67,37.15,73.71]},{"d":"2025-06-15","w":"DJM Vorlauf","e":140.96,"v":[31.55,35.72,67.27,36.6,103.87,37.09,73.69]},{"d":"2026-02-28","w":"S&F Finale","e":140.58,"v":[31.6,35.74,67.34,36.66,104.0,36.58,73.24]},{"d":"2026-01-31","w":"LUX Vorlauf","e":140.72,"v":[31.32,35.65,66.97,36.84,103.81,36.91,73.75]},{"d":"2026-05-16","w":"NRW Jahrgang","e":141.79,"v":[31.35,36.09,67.44,36.87,104.31,37.48,74.35]},{"d":"2026-01-31","w":"LUX Finale","e":141.62,"v":[31.84,35.92,67.76,36.88,104.64,36.98,73.86]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":143.47,"v":[32.55,36.6,69.15,37.09,106.24,37.23,74.32]},{"d":"2025-06-15","w":"DJM Finale","e":141.52,"v":[31.35,35.66,67.01,37.12,104.13,37.39,74.51]},{"d":"2025-03-15","w":"S&F Finale","e":143.6,"v":[32.88,36.34,69.22,37.54,106.76,36.84,74.38]},{"d":"2026-03-21","w":"NRW Offen Finale","e":145.22,"v":[32.73,37.05,69.78,37.54,107.32,37.9,75.44]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":146.86,"v":[33.15,37.15,70.3,38.22,108.52,38.34,76.56]},{"d":"2025-03-15","w":"S&F Vorlauf","e":146.31,"v":[33.95,37.07,71.02,38.48,109.5,36.81,75.29]},{"d":"2025-04-05","w":"NRW Offen Finale","e":147.29,"v":[33.31,37.11,70.42,38.63,109.05,38.24,76.87]},{"d":"2025-05-24","w":"NRW Jahrgang","e":144.74,"v":[null,null,69.34,null,null,null,75.4]}],"bahn":"Langbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2026-04-24","w":"DM Vorlauf","e":64.36,"v":[30.32,34.04]},{"d":"2026-05-17","w":"NRW Jahrgang","e":64.55,"v":[30.54,34.01]},{"d":"2026-06-11","w":"DJM Finale","e":64.9,"v":[30.38,34.52]},{"d":"2026-06-11","w":"DJM Vorlauf","e":65.43,"v":[30.92,34.51]},{"d":"2026-03-01","w":"S&F Finale","e":65.69,"v":[31.32,34.37]},{"d":"2026-01-31","w":"LUX Vorlauf","e":66.0,"v":[31.0,35.0]},{"d":"2026-03-01","w":"S&F Vorlauf","e":66.02,"v":[31.27,34.75]},{"d":"2025-06-13","w":"DJM Vorlauf","e":66.55,"v":[31.2,35.35]},{"d":"2026-03-22","w":"NRW Offen Finale","e":67.18,"v":[32.1,35.08]},{"d":"2025-03-15","w":"S&F Finale","e":67.26,"v":[31.58,35.68]},{"d":"2025-07-05","w":"Heidelberg Finale","e":67.26,"v":[31.69,35.57]},{"d":"2026-03-22","w":"NRW Offen Vorlauf","e":67.32,"v":[31.86,35.46]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":67.61,"v":[32.02,35.59]},{"d":"2025-03-15","w":"S&F Vorlauf","e":67.84,"v":[32.16,35.68]},{"d":"2025-04-05","w":"NRW Offen Finale","e":67.88,"v":[31.91,35.97]},{"d":"2025-05-24","w":"NRW Jahrgang","e":68.01,"v":[32.24,35.77]},{"d":"2025-03-22","w":"Stadtmeisterschaften","e":68.22,"v":[32.54,35.68]},{"d":"2025-03-29","w":"Bezirk","e":68.58,"v":[32.45,36.13]},{"d":"2025-07-05","w":"Heidelberg Vorlauf","e":69.24,"v":[32.25,36.99]}],"bahn":"Langbahn"},{"title":"200m Lagen","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2026-06-10","w":"DJM Vorlauf","e":128.95,"v":[27.57,34.19,61.76,36.43,98.19,30.76]},{"d":"2026-04-25","w":"DM Vorlauf","e":129.0,"v":[27.47,34.69,62.16,35.85,98.01,30.99]},{"d":"2026-06-10","w":"DJM Finale","e":129.51,"v":[27.34,34.28,61.62,36.77,98.39,31.12]},{"d":"2026-03-01","w":"S&F Finale","e":130.33,"v":[28.08,35.07,63.15,35.66,98.81,31.52]},{"d":"2026-05-16","w":"NRW Jahrgang","e":130.96,"v":[27.71,35.7,63.41,36.51,99.92,31.04]},{"d":"2026-03-01","w":"S&F Vorlauf","e":132.02,"v":[28.07,35.21,63.28,37.32,100.6,31.42]},{"d":"2025-05-03","w":"DM Vorlauf","e":132.99,"v":[28.22,35.53,63.75,36.59,100.34,32.65]},{"d":"2026-02-01","w":"LUX Vorlauf","e":133.16,"v":[28.5,35.72,64.22,37.09,101.31,31.85]},{"d":"2026-03-21","w":"NRW Offen Finale","e":133.48,"v":[28.38,36.11,64.49,36.63,101.12,32.36]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":133.67,"v":[28.3,null,null,null,null,null]},{"d":"2025-03-29","w":"Bezirk","e":134.25,"v":[29.24,36.49,65.73,37.27,103.0,31.25]},{"d":"2025-06-12","w":"DJM Vorlauf","e":134.66,"v":[28.51,36.81,65.32,37.07,102.39,32.27]},{"d":"2025-05-24","w":"NRW Jahrgang","e":136.01,"v":[28.68,36.88,65.56,37.52,103.08,32.93]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":137.22,"v":[29.21,36.64,65.85,38.31,104.16,33.06]},{"d":"2025-04-05","w":"NRW Offen Finale","e":138.66,"v":[29.37,38.44,67.81,38.4,106.21,32.45]}],"bahn":"Langbahn"},{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2025-11-01","w":"NRW Jahrgang","e":135.66,"v":[30.4,34.78,65.18,35.02,100.2,35.46]},{"d":"2025-11-16","w":"DKM Vorlauf","e":136.11,"v":[30.73,34.28,65.01,35.18,100.19,35.92]},{"d":"2026-01-10","w":"DMS Oberliga","e":138.29,"v":[null,null,66.25,null,null,null]},{"d":"2024-11-01","w":"NRW Jahrgang","e":138.59,"v":[31.5,35.61,67.11,35.92,103.03,35.56]},{"d":"2024-11-17","w":"DKM Vorlauf","e":138.59,"v":[31.17,35.24,66.41,36.33,102.74,35.85]},{"d":"2024-11-30","w":"DMS Bundesliga","e":139.89,"v":[31.58,35.71,67.29,36.66,103.95,35.94]}],"bahn":"Kurzbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2025-11-01","w":"NRW Vorlauf","e":63.67,"v":[29.97,33.7]},{"d":"2025-09-27","w":"Bezirk","e":63.93,"v":[30.18,33.75]},{"d":"2025-11-13","w":"DKM Vorlauf","e":64.02,"v":[30.32,33.7]},{"d":"2025-11-01","w":"NRW Finale","e":64.04,"v":[30.37,33.67]},{"d":"2025-09-20","w":"Stadtmeisterschaften","e":65.71,"v":[31.28,34.43]},{"d":"2026-01-10","w":"DMS Oberliga","e":64.24,"v":[null,null]}],"bahn":"Kurzbahn"}];
+const BASE0 = [{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4","zweite 100m"],"rows":[{"d":"2026-04-26","w":"DM Vorlauf","e":139.89,"v":[31.44,36.07,67.51,35.87,103.38,36.51,72.38]},{"d":"2026-06-12","w":"DJM Finale","e":138.36,"v":[31.22,35.03,66.25,36.04,102.29,36.07,72.11]},{"d":"2026-06-12","w":"DJM Vorlauf","e":140.29,"v":[31.56,35.92,67.48,36.21,103.69,36.6,72.81]},{"d":"2026-02-28","w":"S&F Vorlauf","e":141.11,"v":[32.32,36.11,68.43,36.39,104.82,36.29,72.68]},{"d":"2025-05-04","w":"DM Vorlauf","e":141.74,"v":[31.99,35.98,67.97,36.4,104.37,37.37,73.77]},{"d":"2025-05-04","w":"DM Finale","e":140.82,"v":[31.36,35.75,67.11,36.56,103.67,37.15,73.71]},{"d":"2025-06-15","w":"DJM Vorlauf","e":140.96,"v":[31.55,35.72,67.27,36.6,103.87,37.09,73.69]},{"d":"2026-02-28","w":"S&F Finale","e":140.58,"v":[31.6,35.74,67.34,36.66,104.0,36.58,73.24]},{"d":"2026-01-31","w":"LUX Vorlauf","e":140.72,"v":[31.32,35.65,66.97,36.84,103.81,36.91,73.75]},{"d":"2026-05-16","w":"NRW Jahrgang","e":141.79,"v":[31.35,36.09,67.44,36.87,104.31,37.48,74.35]},{"d":"2026-01-31","w":"LUX Finale","e":141.62,"v":[31.84,35.92,67.76,36.88,104.64,36.98,73.86]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":143.47,"v":[32.55,36.6,69.15,37.09,106.24,37.23,74.32]},{"d":"2025-06-15","w":"DJM Finale","e":141.52,"v":[31.35,35.66,67.01,37.12,104.13,37.39,74.51]},{"d":"2025-03-15","w":"S&F Finale","e":143.6,"v":[32.88,36.34,69.22,37.54,106.76,36.84,74.38]},{"d":"2026-03-21","w":"NRW Offen Finale","e":145.22,"v":[32.73,37.05,69.78,37.54,107.32,37.9,75.44]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":146.86,"v":[33.15,37.15,70.3,38.22,108.52,38.34,76.56]},{"d":"2025-03-15","w":"S&F Vorlauf","e":146.31,"v":[33.95,37.07,71.02,38.48,109.5,36.81,75.29]},{"d":"2025-04-05","w":"NRW Offen Finale","e":147.29,"v":[33.31,37.11,70.42,38.63,109.05,38.24,76.87]},{"d":"2025-05-24","w":"NRW Jahrgang","e":144.74,"v":[null,null,69.34,null,null,null,75.4]}],"bahn":"Langbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2026-04-24","w":"DM Vorlauf","e":64.36,"v":[30.32,34.04]},{"d":"2026-05-17","w":"NRW Jahrgang","e":64.55,"v":[30.54,34.01]},{"d":"2026-06-11","w":"DJM Finale","e":64.9,"v":[30.38,34.52]},{"d":"2026-06-11","w":"DJM Vorlauf","e":65.43,"v":[30.92,34.51]},{"d":"2026-03-01","w":"S&F Finale","e":65.69,"v":[31.32,34.37]},{"d":"2026-01-31","w":"LUX Vorlauf","e":66.0,"v":[31.0,35.0]},{"d":"2026-03-01","w":"S&F Vorlauf","e":66.02,"v":[31.27,34.75]},{"d":"2025-06-13","w":"DJM Vorlauf","e":66.55,"v":[31.2,35.35]},{"d":"2026-03-22","w":"NRW Offen Finale","e":67.18,"v":[32.1,35.08]},{"d":"2025-03-15","w":"S&F Finale","e":67.26,"v":[31.58,35.68]},{"d":"2025-07-05","w":"Heidelberg Finale","e":67.26,"v":[31.69,35.57]},{"d":"2026-03-22","w":"NRW Offen Vorlauf","e":67.32,"v":[31.86,35.46]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":67.61,"v":[32.02,35.59]},{"d":"2025-03-15","w":"S&F Vorlauf","e":67.84,"v":[32.16,35.68]},{"d":"2025-04-05","w":"NRW Offen Finale","e":67.88,"v":[31.91,35.97]},{"d":"2025-05-24","w":"NRW Jahrgang","e":68.01,"v":[32.24,35.77]},{"d":"2025-03-22","w":"Stadtmeisterschaften","e":68.22,"v":[32.54,35.68]},{"d":"2025-03-29","w":"Bezirk","e":68.58,"v":[32.45,36.13]},{"d":"2025-07-05","w":"Heidelberg Vorlauf","e":69.24,"v":[32.25,36.99]}],"bahn":"Langbahn"},{"title":"200m Lagen","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2026-06-10","w":"DJM Vorlauf","e":128.95,"v":[27.57,34.19,61.76,36.43,98.19,30.76]},{"d":"2026-04-25","w":"DM Vorlauf","e":129.0,"v":[27.47,34.69,62.16,35.85,98.01,30.99]},{"d":"2026-06-10","w":"DJM Finale","e":129.51,"v":[27.34,34.28,61.62,36.77,98.39,31.12]},{"d":"2026-03-01","w":"S&F Finale","e":130.33,"v":[28.08,35.07,63.15,35.66,98.81,31.52]},{"d":"2026-05-16","w":"NRW Jahrgang","e":130.96,"v":[27.71,35.7,63.41,36.51,99.92,31.04]},{"d":"2026-03-01","w":"S&F Vorlauf","e":132.02,"v":[28.07,35.21,63.28,37.32,100.6,31.42]},{"d":"2025-05-03","w":"DM Vorlauf","e":132.99,"v":[28.22,35.53,63.75,36.59,100.34,32.65]},{"d":"2026-02-01","w":"LUX Vorlauf","e":133.16,"v":[28.5,35.72,64.22,37.09,101.31,31.85]},{"d":"2026-03-21","w":"NRW Offen Finale","e":133.48,"v":[28.38,36.11,64.49,36.63,101.12,32.36]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":133.67,"v":[28.3,null,null,null,null,null]},{"d":"2025-03-29","w":"Bezirk","e":134.25,"v":[29.24,36.49,65.73,37.27,103.0,31.25]},{"d":"2025-06-12","w":"DJM Vorlauf","e":134.66,"v":[28.51,36.81,65.32,37.07,102.39,32.27]},{"d":"2025-05-24","w":"NRW Jahrgang","e":136.01,"v":[28.68,36.88,65.56,37.52,103.08,32.93]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":137.22,"v":[29.21,36.64,65.85,38.31,104.16,33.06]},{"d":"2025-04-05","w":"NRW Offen Finale","e":138.66,"v":[29.37,38.44,67.81,38.4,106.21,32.45]}],"bahn":"Langbahn"},{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2025-11-01","w":"NRW Jahrgang","e":135.66,"v":[30.4,34.78,65.18,35.02,100.2,35.46]},{"d":"2025-11-16","w":"DKM Vorlauf","e":136.11,"v":[30.73,34.28,65.01,35.18,100.19,35.92]},{"d":"2026-01-10","w":"DMS Oberliga","e":138.29,"v":[null,null,66.25,null,null,null]},{"d":"2024-11-01","w":"NRW Jahrgang","e":138.59,"v":[31.5,35.61,67.11,35.92,103.03,35.56]},{"d":"2024-11-17","w":"DKM Vorlauf","e":138.59,"v":[31.17,35.24,66.41,36.33,102.74,35.85]},{"d":"2024-11-30","w":"DMS Bundesliga","e":139.89,"v":[31.58,35.71,67.29,36.66,103.95,35.94]}],"bahn":"Kurzbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2025-11-01","w":"NRW Vorlauf","e":63.67,"v":[29.97,33.7]},{"d":"2025-09-27","w":"Bezirk","e":63.93,"v":[30.18,33.75]},{"d":"2025-11-13","w":"DKM Vorlauf","e":64.02,"v":[30.32,33.7]},{"d":"2025-11-01","w":"NRW Finale","e":64.04,"v":[30.37,33.67]},{"d":"2025-09-20","w":"Stadtmeisterschaften","e":65.71,"v":[31.28,34.43]},{"d":"2026-01-10","w":"DMS Oberliga","e":64.24,"v":[null,null]}],"bahn":"Kurzbahn"}];
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let own = ld('zeiten-eigene-v1', []), goals = ld('zeiten-ziele-v1', {}), custom = ld('zeiten-strecken-v1', []);
+const PK = 'zeiten-profile-v1';
+let profiles = ld(PK, null) || [{ id: 'p1', name: 'Mein Profil', base: true }];
+let activeId = ld('zeiten-aktiv-v1', 'p1');
+if (!profiles.some(p => p.id === activeId)) activeId = profiles[0].id;
+const PROF = profiles.find(p => p.id === activeId);
+const K = k => (PROF.id === 'p1' ? k : k + '@' + PROF.id);
+const BASE = PROF.base ? BASE0 : BASE0.map(s => ({ bahn: s.bahn, title: s.title, cols: s.cols.slice(), rows: [] }));
+let own = ld(K('zeiten-eigene-v1'), []), goals = ld(K('zeiten-ziele-v1'), {}), custom = ld(K('zeiten-strecken-v1'), []);
 let DATA = BASE.concat(custom);
+const norm = r => {
+  if (r.rd !== undefined) return r;
+  const m = r.w.match(/\b(Vorlauf|Finale)\b/i);
+  r.rd = m ? m[1][0].toUpperCase() : '';
+  if (m) { const n = r.w.replace(m[0], ' ').replace(/\s+/g, ' ').trim(); if (n) r.w = n; }
+  return r;
+};
+BASE.forEach(s => s.rows.forEach(norm));
+own.forEach(norm);
+custom.forEach(s => s.rows.forEach(norm));
+const rk = r => r.rd === 'V' ? 0 : r.rd === 'F' ? 2 : 1;
+const rdw = r => r.rd === 'V' ? 'Vorlauf' : r.rd === 'F' ? 'Finale' : '';
+const nameEl = r => {
+  const n = document.createElement('span');
+  n.className = 'n';
+  n.textContent = r.w;
+  if (r.rd) { const b = document.createElement('b'); b.className = 'rd'; b.textContent = r.rd; n.append(' ', b); }
+  return n;
+};
+let design = ld(K('zeiten-design-v1'), { theme: 'klar', accent: null }), foto = ld(K('zeiten-foto-v1'), null);
 const store = () => {
-  sv('zeiten-eigene-v1', own); sv('zeiten-ziele-v1', goals); sv('zeiten-strecken-v1', custom);
+  sv(K('zeiten-eigene-v1'), own); sv(K('zeiten-ziele-v1'), goals); sv(K('zeiten-strecken-v1'), custom);
   DATA = BASE.concat(custom);
 };
 const sum = (v, k) => k.every(x => Number.isFinite(v[x])) ? Math.round(k.reduce((a, x) => a + v[x], 0) * 100) / 100 : null;
@@ -203,22 +358,53 @@ const toast = m => {
   tt = setTimeout(() => t.classList.remove('on'), 3500);
 };
 
-let cur = 0, mode = 'best', fyv = '', fqv = '';
+let cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false;
 const tabs = $('#tabs'), fy = $('#fy'), fq = $('#fq');
 
 /* Verlauf als Diagramm */
 function chart(all, goal) {
-  const pts = all.map(r => ({ t: Date.parse(r.d), e: r.e, d: r.d })).sort((a, b) => a.t - b.t);
-  if (pts.length < 2) return '';
+  const pts = all.map(r => ({ t: Date.parse(r.d), e: r.e, d: r.d, k: rk(r), row: r })).sort((a, b) => a.t - b.t || a.k - b.k);
+  if (pts.length < 2) return null;
   const W = 320, H = 92, p = 6, t0 = pts[0].t, t1 = pts[pts.length - 1].t;
   const es = pts.map(q => q.e), lo = Math.min(...es, goal || Infinity), hi = Math.max(...es, goal || 0);
-  const X = t => (p + (t1 > t0 ? (t - t0) / (t1 - t0) : .5) * (W - 2 * p)).toFixed(1);
+  const X = (t, k) => (p + (t1 > t0 ? (t - t0) / (t1 - t0) : .5) * (W - 2 * p) + (k - 1) * 3.5).toFixed(1);
   const Y = e => (p + (e - lo) / (hi - lo || 1) * (H - 2 * p)).toFixed(1);
   const bi = es.indexOf(Math.min(...es));
   const g = goal ? '<line x1="' + p + '" x2="' + (W - p) + '" y1="' + Y(goal) + '" y2="' + Y(goal) + '" stroke="var(--pt)" stroke-opacity=".5" stroke-dasharray="3 5"/>' : '';
-  const dots = pts.map((q, i) => '<circle cx="' + X(q.t) + '" cy="' + Y(q.e) + '" r="' + (i === bi ? 5 : 2.5) + '" fill="' + (i === bi ? 'var(--pa)' : 'var(--pt)') + '"/>').join('');
+  const dots = pts.map((q, i) => '<circle cx="' + X(q.t, q.k) + '" cy="' + Y(q.e) + '" r="' + (i === bi ? 5 : q.k === 0 ? 3 : 2.5) + '" fill="' + (i === bi ? 'var(--pa)' : q.k === 0 ? 'var(--pn)' : 'var(--pt)') + '"' + (q.k === 0 && i !== bi ? ' stroke="var(--pt)" stroke-width="1.4"' : '') + '/>').join('');
+  const leg = pts.some(q => q.k !== 1) ? '<span>○ V   ● F</span>' : '';
   const my = d => d.slice(5, 7) + '.' + d.slice(0, 4);
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Verlauf der Endzeiten"><polyline points="' + pts.map(q => X(q.t) + ',' + Y(q.e)).join(' ') + '" fill="none" stroke="var(--pa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".8"/>' + g + dots + '</svg><div class="axis"><span>' + my(pts[0].d) + '</span><span>' + my(pts[pts.length - 1].d) + '</span></div>';
+  const html = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Verlauf der Endzeiten"><polyline points="' + pts.map(q => X(q.t, q.k) + ',' + Y(q.e)).join(' ') + '" fill="none" stroke="var(--pa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".8"/>' + g + dots + '<g class="mk"><line y1="0" y2="' + H + '"/><circle r="6.5"/></g></svg><div class="axis"><span>' + my(pts[0].d) + '</span>' + leg + '<span>' + my(pts[pts.length - 1].d) + '</span></div>';
+  pts.forEach(q => { q.x = +X(q.t, q.k); q.y = +Y(q.e); });
+  return { html, pts, W };
+}
+
+/* Diagramm: Finger drauflegen und wischen */
+function scrub(box, c) {
+  const svg = box.querySelector('svg'), mk = svg.querySelector('.mk'), dot = mk.querySelector('circle');
+  const tip = el('div', 'tip');
+  box.append(tip);
+  const best = Math.min(...c.pts.map(q => q.e));
+  let hideT;
+  const hide = () => { mk.style.opacity = 0; tip.classList.remove('on'); };
+  const go = e => {
+    clearTimeout(hideT);
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W;
+    const q = c.pts.reduce((a, p) => Math.abs(p.x - x) < Math.abs(a.x - x) ? p : a);
+    mk.style.transform = 'translate(' + q.x + 'px,0)';
+    dot.style.transform = 'translate(0,' + q.y + 'px)';
+    if (!mk.classList.contains('mv')) { mk.getBoundingClientRect(); mk.classList.add('mv'); }
+    mk.style.opacity = 1;
+    const w = q.row, b = el('b', '', fmt(q.e));
+    b.append(' ', el('small', '', q.e === best ? 'Bestzeit' : '+' + (q.e - best).toFixed(2).replace('.', ',')));
+    tip.replaceChildren(b, el('span', '', w.w + (w.rd ? ' ' + w.rd : '') + ', ' + fmtDate(w.d)));
+    tip.classList.add('on');
+    tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, q.x / c.W * r.width - tip.offsetWidth / 2)) + 'px';
+  };
+  box.onpointerdown = e => { box.setPointerCapture(e.pointerId); go(e); };
+  box.onpointermove = e => { if (box.hasPointerCapture(e.pointerId)) go(e); };
+  box.onpointerup = () => { hideT = setTimeout(hide, 1600); };
+  box.onpointercancel = hide;
 }
 
 /* Kennzahlen: Ziel, Idealzeit, Hälften */
@@ -241,18 +427,38 @@ function render() {
   const s = DATA[cur];
   $$('#bahn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === s.bahn));
   $$('.bar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  const sl = tabs.scrollLeft;
   tabs.replaceChildren();
   DATA.forEach((x, i) => {
     if (x.bahn !== s.bahn) return;
     const b = el('button', 'tab', x.title);
     b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', i === cur);
-    b.onclick = () => { cur = i; render(); };
+    b.setAttribute('aria-selected', !mview && i === cur);
+    b.onclick = () => { cur = i; mview = false; anim = true; render(); };
     tabs.append(b);
   });
 
+  const mt = el('button', 'tab', 'Wettkämpfe');
+  mt.setAttribute('role', 'tab');
+  mt.setAttribute('aria-selected', mview);
+  mt.onclick = () => { mview = true; anim = true; render(); };
+  tabs.append(mt);
+  tabs.scrollLeft = sl;
+  const at = tabs.querySelector('[aria-selected=true]');
+  if (at) {
+    if (at.offsetLeft < tabs.scrollLeft) tabs.scrollLeft = at.offsetLeft - 2;
+    else if (at.offsetLeft + at.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = at.offsetLeft + at.offsetWidth - tabs.clientWidth + 2;
+  }
+  $$('.flt,.bar').forEach(x => { x.hidden = mview; });
   const all = rowsOf(s), ul = $('#list');
   ul.replaceChildren();
+  if (mview) {
+    $('#hero').replaceChildren();
+    ul.classList.toggle('in', anim);
+    anim = false;
+    meets(s.bahn, ul);
+    return;
+  }
   if (!all.length) {
     $('#hero').replaceChildren(el('p', 'hint', 'Noch keine Zeit eingetragen. Tippe auf das Plus.'));
     $('#count').textContent = '0 Zeiten';
@@ -261,9 +467,11 @@ function render() {
   const best = all.reduce((a, r) => (r.e < a.e ? r : a));
 
   const panel = el('div', 'panel');
-  panel.append(el('div', 'lbl', 'Bestzeit'), el('div', 'big', fmt(best.e)), el('div', 'sub', best.w), el('div', 'sub2', fmtDate(best.d)));
+  const sub = el('div', 'sub', best.w);
+  if (best.rd) sub.append(' ', el('b', 'rd', best.rd));
+  panel.append(el('div', 'lbl', 'Bestzeit'), el('div', 'big', fmt(best.e)), sub, el('div', 'sub2', fmtDate(best.d)));
   const c = chart(all, goals[gkey(s)]);
-  if (c) { const d = el('div', 'chart'); d.innerHTML = c; panel.append(d); }
+  if (c) { const d = el('div', 'chart'); d.innerHTML = c.html; scrub(d, c); panel.append(d); }
   const st = el('div', 'stats');
   stats(s, all, best).forEach(x => {
     const t = el(x.act ? 'button' : 'div', 'st');
@@ -274,6 +482,9 @@ function render() {
   });
   panel.append(st);
   $('#hero').replaceChildren(panel);
+  panel.classList.toggle('in', anim);
+  ul.classList.toggle('in', anim);
+  anim = false;
 
   const ys = [...new Set(all.map(r => r.d.slice(0, 4)))].sort().reverse();
   if (!ys.includes(fyv)) fyv = '';
@@ -281,19 +492,20 @@ function render() {
   [['', 'Alle Jahre']].concat(ys.map(y => [y, y])).forEach(([v, t]) => { const o = el('option', '', t); o.value = v; fy.append(o); });
   fy.value = fyv;
   const q = fqv.trim().toLowerCase();
-  const vis = all.filter(r => (!fyv || r.d.startsWith(fyv)) && (!q || r.w.toLowerCase().includes(q)));
+  const vis = all.filter(r => (!fyv || r.d.startsWith(fyv)) && (!q || (r.w + ' ' + rdw(r)).toLowerCase().includes(q)));
   $('#count').textContent = vis.length === all.length ? all.length + ' Zeiten' : vis.length + ' von ' + all.length + ' Zeiten';
   if (!vis.length) ul.append(el('li', 'hint', 'Keine Zeiten gefunden.'));
 
   vis.sort(mode === 'best'
     ? (a, b) => a.e - b.e || b.d.localeCompare(a.d)
-    : (a, b) => b.d.localeCompare(a.d) || a.e - b.e);
-  vis.forEach(r => {
+    : (a, b) => b.d.localeCompare(a.d) || rk(b) - rk(a) || a.e - b.e);
+  vis.forEach((r, ri) => {
     const li = el('li');
+    li.style.setProperty('--i', Math.min(ri, 10));
     const open = r.v.some(x => x != null) || r.id;
     const row = el(open ? 'button' : 'div', 'row');
     const mid = el('span', 'mid');
-    mid.append(el('span', 'n', r.w), el('span', 'd', fmtDate(r.d)));
+    mid.append(nameEl(r), el('span', 'd', fmtDate(r.d)));
     const end = el('span', 'end');
     end.append(r.e === best.e
       ? el('span', 'pb', 'Bestzeit')
@@ -301,8 +513,8 @@ function render() {
     row.append(el('span', 't', fmt(r.e)), mid, end);
     li.append(row);
     if (open) {
-      const sp = el('div', 'splits');
-      sp.hidden = true;
+      const sp = el('div', 'splits'), sw = el('div', 'sw'), clip = el('div', 'clip');
+      sp.inert = true;
       s.cols.forEach((cn, i) => {
         if (r.v[i] == null) return;
         const x = el('div', 'sp');
@@ -331,10 +543,14 @@ function render() {
       end.append(el('i', 'chev'));
       row.setAttribute('aria-expanded', 'false');
       row.onclick = () => {
-        sp.hidden = !sp.hidden;
-        row.setAttribute('aria-expanded', String(!sp.hidden));
+        const o = !sw.classList.contains('open');
+        sw.classList.toggle('open', o);
+        sp.inert = !o;
+        row.setAttribute('aria-expanded', String(o));
       };
-      li.append(sp);
+      clip.append(sp);
+      sw.append(clip);
+      li.append(sw);
     }
     ul.append(li);
   });
@@ -346,6 +562,7 @@ $$('#bahn button').forEach(b => {
     const t = DATA[cur].title;
     const j = DATA.findIndex(s => s.bahn === b.dataset.b && s.title === t);
     cur = j >= 0 ? j : Math.max(0, DATA.findIndex(s => s.bahn === b.dataset.b));
+    anim = true;
     render();
   };
 });
@@ -375,7 +592,8 @@ $('#gf').onsubmit = e => {
 
 /* Zeit eintragen oder bearbeiten */
 const dlg = $('#dlg'), fs = $('#fs'), ft = $('#ft'), err = $('#err'), nw = $('#nw');
-let fbahn = 'Langbahn', editId = null;
+let fbahn = 'Langbahn', editId = null, frd = '';
+const setR = v => { frd = v || ''; $$('#fr button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === frd)); };
 const curCols = () => fs.value === 'new'
   ? Array.from({ length: Math.min(16, Math.max(0, parseInt($('#nc').value, 10) || 0)) }, (_, i) => 'Split ' + (i + 1))
   : DATA[+fs.value].cols;
@@ -431,6 +649,7 @@ function openForm(r) {
   $('#dt').textContent = r ? 'Zeit bearbeiten' : 'Neue Zeit';
   $('#fd').value = r ? r.d : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('#fw').value = r ? r.w : '';
+  setR(r ? r.rd : '');
   $('#nn').value = '';
   err.textContent = '';
   const wl = $('#wl');
@@ -456,6 +675,7 @@ $$('#fb button').forEach(b => {
 fs.onchange = buildFields;
 $('#nc').oninput = buildFields;
 $('#cancel').onclick = () => dlg.close();
+$$('#fr button').forEach(b => { b.onclick = () => setR(b.dataset.r); });
 $('#add').onclick = () => openForm();
 const fail = m => { err.textContent = m; };
 $('#form').onsubmit = e => {
@@ -476,7 +696,7 @@ $('#form').onsubmit = e => {
   const prev = rowsOf(s).filter(o => o.id !== editId);
   const isPB = !prev.length || v.Endzeit < Math.min(...prev.map(o => o.e));
   const vals = s.cols.map(cn => v[cn] != null ? v[cn] : (DER[cn] ? DER[cn](v) : null));
-  const entry = { id: editId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), b: s.bahn, s: s.title, d, w, e: v.Endzeit, v: vals };
+  const entry = { id: editId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), b: s.bahn, s: s.title, d, w, rd: frd, e: v.Endzeit, v: vals };
   own = editId ? own.map(o => o.id === editId ? entry : o) : own.concat(entry);
   store();
   cur = DATA.indexOf(s);
@@ -491,7 +711,7 @@ $('#menu').onclick = () => md.showModal();
 $('#mc').onclick = () => md.close();
 $('#im').onclick = () => $('#imp').click();
 $('#ex').onclick = async () => {
-  const blob = new Blob([JSON.stringify({ v: 1, own, goals, custom })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ v: 2, own, goals, custom, design, foto })], { type: 'application/json' });
   const f = new File([blob], 'zeiten-backup.json', { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
@@ -508,13 +728,526 @@ $('#imp').onchange = async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.own)) throw new Error('format');
-    own = d.own; goals = d.goals || {}; custom = d.custom || [];
+    own = d.own.map(norm); goals = d.goals || {}; custom = d.custom || []; custom.forEach(s => s.rows.forEach(norm));
+    design = d.design || { theme: 'klar', accent: null }; foto = d.foto || null;
+    saveDesign(); sv(K('zeiten-foto-v1'), foto); applyDesign(); buildDesign();
     store(); cur = 0; md.close(); render();
     toast('Backup geladen');
   } catch (x) { toast('Die Datei konnte nicht gelesen werden'); }
   e.target.value = '';
 };
 
+/* Design */
+const D = (bg, surf, ink, mut, hair, ac, on, pn, pn2, pt, pm, pa, pl, gold, bad) =>
+  ({ '--bg': bg, '--surf': surf, '--ink': ink, '--mut': mut, '--hair': hair, '--ac': ac, '--on': on, '--pn': pn, '--pn2': pn2, '--pt': pt, '--pm': pm, '--pa': pa, '--pl': pl, '--gold': gold, '--bad': bad });
+const THEMES = {
+  klar: { n: 'Klar', c: ['#F2F8F8', '#0A8F94'] },
+  nacht: { n: 'Nachtbecken', s: 'dark', c: ['#07182B', '#5EE0E8'], v: D('#050F1A', '#0B1B2B', '#E6F1F8', '#86A3B8', '#17293B', '#5EE0E8', '#04202A', '#07182B', '#0C2A44', '#FFFFFF', '#8FB0C8', '#5EE0E8', 'rgba(255,255,255,.12)', '#E3B65B', '#FF8A78') },
+  sonne: { n: 'Sonniges Wasser', s: 'light', c: ['#5BC0EB', '#E8573F'], v: D('#F4FAFD', '#FFFFFF', '#08283D', '#5F7F92', '#D9E9F1', '#0F86BD', '#FFFFFF', '#5BC0EB', '#3AA6D6', '#08283D', '#0E4468', '#A32414', 'rgba(8,40,61,.2)', '#B34700', '#C0392B') },
+  gold: { n: 'Schwarz und Gold', s: 'dark', c: ['#0E1116', '#D4A84B'], v: D('#0A0C10', '#14171D', '#F1EEE6', '#8D939C', '#22262E', '#D4A84B', '#1A1405', '#0E1116', '#1B1F27', '#FFFFFF', '#9AA0A8', '#D4A84B', 'rgba(255,255,255,.12)', '#D4A84B', '#FF8A78') },
+  meer: { n: 'Meer', s: 'light', c: ['#0F3D3A', '#A8E6CF'], v: D('#F4EFE6', '#FBF8F2', '#0F2E2B', '#6A7F7A', '#E2DACB', '#0F5E57', '#F4EFE6', '#0F3D3A', '#0A2D2B', '#F4EFE6', '#8FC7B8', '#A8E6CF', 'rgba(255,255,255,.14)', '#9A6A12', '#B03A2E') }
+};
+const ALLV = Object.keys(THEMES.nacht.v).concat('--ph');
+const onColor = c => (parseInt(c.slice(1, 3), 16) * 299 + parseInt(c.slice(3, 5), 16) * 587 + parseInt(c.slice(5, 7), 16) * 114) / 255000 > .6 ? '#0A1A22' : '#FFFFFF';
+const saveDesign = () => sv(K('zeiten-design-v1'), design);
+function applyDesign() {
+  const r = document.documentElement.style, t = THEMES[design.theme] || THEMES.klar;
+  ALLV.forEach(k => r.removeProperty(k));
+  if (t.v) Object.keys(t.v).forEach(k => r.setProperty(k, t.v[k]));
+  r.setProperty('color-scheme', t.v ? t.s : 'light dark');
+  if (design.accent) { r.setProperty('--ac', design.accent); r.setProperty('--pa', design.accent); r.setProperty('--on', onColor(design.accent)); }
+  if (foto) r.setProperty('--ph', 'linear-gradient(rgba(4,14,20,.3),rgba(4,14,20,.8)),url("' + foto + '")');
+  $$('meta[name=theme-color]').forEach(m => {
+    m.content = t.v ? t.v['--bg'] : (/dark/.test(m.getAttribute('media')) ? '#061219' : '#F2F8F8');
+  });
+}
+function buildDesign() {
+  const th = $('#th'), ac = $('#ac');
+  th.replaceChildren();
+  Object.keys(THEMES).forEach(id => {
+    const t = THEMES[id], b = el('button', '', t.n), i = el('i');
+    i.style.background = 'linear-gradient(135deg,' + t.c[0] + ' 50%,' + t.c[1] + ' 50%)';
+    b.prepend(i);
+    b.setAttribute('aria-pressed', design.theme === id);
+    b.onclick = () => { design.theme = id; saveDesign(); applyDesign(); buildDesign(); };
+    th.append(b);
+  });
+  ac.replaceChildren();
+  const std = el('button', 'std', 'Standard');
+  std.setAttribute('aria-pressed', !design.accent);
+  std.onclick = () => { design.accent = null; saveDesign(); applyDesign(); buildDesign(); };
+  ac.append(std);
+  ['#0A8F94', '#2F6BFF', '#E8573F', '#7B5CF0', '#C8922A', '#1F9D6B'].forEach(c => {
+    const b = el('button');
+    b.style.background = c;
+    b.setAttribute('aria-label', 'Akzentfarbe ' + c);
+    b.setAttribute('aria-pressed', design.accent === c);
+    b.onclick = () => { design.accent = c; saveDesign(); applyDesign(); buildDesign(); };
+    ac.append(b);
+  });
+}
+$('#pp').onclick = () => $('#ph').click();
+$('#px').onclick = () => { foto = null; sv(K('zeiten-foto-v1'), null); applyDesign(); toast('Foto entfernt'); };
+$('#ph').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const w = Math.min(900, img.width), c = document.createElement('canvas');
+    c.width = w;
+    c.height = Math.round(img.height * w / img.width);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    foto = c.toDataURL('image/jpeg', .78);
+    URL.revokeObjectURL(url);
+    sv(K('zeiten-foto-v1'), foto);
+    applyDesign();
+    toast('Foto gesetzt');
+  };
+  img.onerror = () => toast('Das Bild konnte nicht geladen werden');
+  img.src = url;
+  e.target.value = '';
+};
+/* LENEX-START */
+const STROKE = { FREE: 'Freistil', BREAST: 'Brust', BACK: 'Rücken', FLY: 'Schmetterling', MEDLEY: 'Lagen' };
+const nrm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const tsec = t => (t ? Math.round(t.split(':').map(Number).reduce((a, x) => a * 60 + x, 0) * 100) / 100 : null);
+async function unzipLef(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder();
+  if (u[0] !== 0x50 || u[1] !== 0x4b) return td.decode(u);
+  let e = u.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true);
+  for (let i = 0, n = dv.getUint16(e + 10, true); i < n; i++) {
+    const method = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = td.decode(u.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (!/\.(lef|xml)$/i.test(name)) continue;
+    const st = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = u.subarray(st, st + cs);
+    if (method === 0) return td.decode(data);
+    const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return td.decode(await new Response(ds).arrayBuffer());
+  }
+  throw new Error('zip');
+}
+function lenexDoc(xml) {
+  const d = new DOMParser().parseFromString(xml.replace(/^\uFEFF/, ''), 'application/xml');
+  if (d.querySelector('parsererror') || !d.querySelector('LENEX')) throw new Error('xml');
+  return d;
+}
+function lenexFind(doc, query) {
+  const meet = doc.querySelector('MEET'), crs = meet.getAttribute('course');
+  const bahn = crs === 'LCM' ? 'Langbahn' : crs === 'SCM' ? 'Kurzbahn' : null;
+  const ev = {};
+  doc.querySelectorAll('SESSION').forEach(se => se.querySelectorAll('EVENT').forEach(e => {
+    const st = e.querySelector('SWIMSTYLE');
+    ev[e.getAttribute('eventid')] = { d: se.getAttribute('date'), rd: { PRE: 'V', FIN: 'F' }[e.getAttribute('round')] || '', dist: +st.getAttribute('distance'), stroke: st.getAttribute('stroke') };
+  }));
+  const q = nrm(query).split(/[\s,]+/).filter(Boolean);
+  const out = { meet: meet.getAttribute('name') || '', bahn, found: [], skipped: 0, athletes: doc.querySelectorAll('ATHLETE').length, indiv: doc.querySelectorAll('ATHLETE RESULT').length, relays: doc.querySelectorAll('RELAY RESULT').length };
+  if (!bahn || !q.length) return out;
+  const cums = r => [...r.querySelectorAll('SPLIT')].map(s => [+s.getAttribute('distance'), tsec(s.getAttribute('swimtime'))]);
+  doc.querySelectorAll('CLUB').forEach(cl => {
+    const hit = {};
+    cl.querySelectorAll('ATHLETE').forEach(a => {
+      const f = nrm(a.getAttribute('firstname')), l = nrm(a.getAttribute('lastname')), all = f + ' ' + l + ' ' + l + ' ' + f;
+      if (q.every(t => all.includes(t))) hit[a.getAttribute('athleteid')] = a;
+    });
+    const push = (a, x, stroke, e, cm, relay) => out.found.push({
+      who: a.getAttribute('firstname') + ' ' + a.getAttribute('lastname'), jg: (a.getAttribute('birthdate') || '').slice(0, 4), club: cl.getAttribute('name'),
+      bahn, dist: x.dist, stroke, d: x.d, rd: x.rd, e, cum: cm.filter(c => c[0] < x.dist), relay
+    });
+    Object.keys(hit).forEach(id => hit[id].querySelectorAll('RESULT').forEach(r => {
+      const x = ev[r.getAttribute('eventid')], e = tsec(r.getAttribute('swimtime'));
+      if (x && e != null && !r.getAttribute('status')) push(hit[id], x, x.stroke, e, cums(r), false);
+    }));
+    cl.querySelectorAll('RELAY RESULT').forEach(r => {
+      const x = ev[r.getAttribute('eventid')];
+      if (!x || r.getAttribute('status')) return;
+      r.querySelectorAll('RELAYPOSITION').forEach(p => {
+        const a = hit[p.getAttribute('athleteid')];
+        if (!a) return;
+        if (p.getAttribute('number') !== '1') { out.skipped++; return; }
+        const cm = cums(r), t = cm.find(c => c[0] === x.dist);
+        if (t) push(a, x, x.stroke === 'MEDLEY' ? 'BACK' : x.stroke, t[1], cm, true);
+      });
+    });
+  });
+  out.found.sort((a, b) => b.d.localeCompare(a.d) || a.dist - b.dist);
+  return out;
+}
+/* LENEX-END */
+
+const lxd = $('#lxd'), lxn = $('#lxn'), lxs = $('#lxs'), lxl = $('#lxl'), lxok = $('#lxok');
+let lxdoc = null, lxres = [], lxmeet = '', lxT;
+lxn.value = ld(K('zeiten-name-v1'), '');
+const sName = c => c.dist + 'm ' + STROKE[c.stroke];
+const dupOf = (s, c) => !!s && rowsOf(s).some(r => r.d === c.d && Math.abs(r.e - c.e) < .006);
+function lxSearch() {
+  lxl.replaceChildren();
+  lxok.hidden = true;
+  if (!lxdoc) return;
+  let res;
+  try { res = lenexFind(lxdoc, lxn.value); } catch (e) { lxs.textContent = 'Die Datei konnte nicht gelesen werden.'; return; }
+  lxres = res.found;
+  lxmeet = res.meet;
+  const info = res.meet + (res.bahn ? ' (' + res.bahn + '): ' : ': ') + res.athletes + ' Aktive, ' + res.indiv + ' Einzel- und ' + res.relays + ' Staffelergebnisse.';
+  if (!res.bahn) { lxs.textContent = info + ' Diese Bahnlänge wird nicht unterstützt.'; return; }
+  if (!lxn.value.trim()) { lxs.textContent = info + ' Trage oben deinen Namen ein.'; return; }
+  if (!lxres.length) { lxs.textContent = info + ' Kein Start von dir gefunden. Prüfe die Schreibweise deines Namens.'; return; }
+  lxs.textContent = info + (res.skipped ? ' ' + res.skipped + ' Staffelstarts mit fliegendem Start werden nicht übernommen.' : '');
+  const RL = { V: ' (Vorlauf)', F: ' (Finale)', '': '' };
+  lxres.forEach((c, i) => {
+    const ex = dupOf(DATA.find(x => x.bahn === c.bahn && x.title === sName(c)), c);
+    const lab = el('label', 'cand'), cb = el('input'), t = el('div');
+    cb.type = 'checkbox';
+    cb.checked = !ex;
+    cb.disabled = ex;
+    cb.dataset.i = i;
+    t.append(el('b', '', fmt(c.e)),
+      el('small', '', sName(c) + (c.relay ? ', Startschwimmer in der Staffel' : '') + (ex ? ', schon vorhanden' : '')),
+      el('small', '', fmtDate(c.d) + RL[c.rd] + ', ' + c.who + ' ' + c.jg + ', ' + c.club));
+    lab.append(cb, t);
+    lxl.append(lab);
+  });
+  lxok.hidden = false;
+}
+function addLx(c) {
+  const title = sName(c);
+  let s = DATA.find(x => x.bahn === c.bahn && x.title === title);
+  if (!s) {
+    s = { bahn: c.bahn, title, cols: Array.from({ length: c.dist > 50 ? c.dist / 50 : 0 }, (_, i) => 'Split ' + (i + 1)), rows: [], custom: true };
+    custom.push(s);
+    store();
+  }
+  if (dupOf(s, c)) return false;
+  const cum = { 0: 0 };
+  c.cum.forEach(x => { cum[x[0]] = x[1]; });
+  cum[c.dist] = c.e;
+  const v = {};
+  for (let i = 1; i <= c.dist / 50; i++) {
+    if (cum[i * 50] != null && cum[(i - 1) * 50] != null) v['Split ' + i] = Math.round((cum[i * 50] - cum[(i - 1) * 50]) * 100) / 100;
+  }
+  const vals = s.cols.map(cn => v[cn] != null ? v[cn] : (DER[cn] ? DER[cn](v) : null));
+  own.push(norm({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), b: s.bahn, s: s.title, d: c.d, w: (($('#lxw').value.trim() || lxmeet)) + (c.relay ? ' Staffel' : ''), rd: c.rd || undefined, e: c.e, v: vals }));
+  return true;
+}
+lxn.oninput = () => { sv(K('zeiten-name-v1'), lxn.value); clearTimeout(lxT); lxT = setTimeout(lxSearch, 250); };
+$('#lx').onclick = () => {
+  md.close();
+  $('#lxwl').hidden = true;
+  lxdoc = null;
+  lxl.replaceChildren();
+  lxok.hidden = true;
+  lxs.textContent = 'Wähle eine Ergebnisdatei (.lxf oder .lef) vom Wettkampf.';
+  lxd.showModal();
+};
+$('#lxc').onclick = () => lxd.close();
+$('#lxp').onclick = () => $('#lxf').click();
+$('#lxf').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  lxs.textContent = 'Datei wird gelesen …';
+  try { lxdoc = lenexDoc(await unzipLef(await f.arrayBuffer())); $('#lxw').value = lxdoc.querySelector('MEET').getAttribute('name') || ''; $('#lxwl').hidden = false; lxSearch(); }
+  catch (x) { lxdoc = null; lxs.textContent = 'Die Datei konnte nicht gelesen werden. Es muss eine Lenex-Datei (.lxf oder .lef) sein.'; }
+  e.target.value = '';
+};
+lxok.onclick = () => {
+  let n = 0;
+  lxl.querySelectorAll('input:checked').forEach(cb => { const c = lxres[+cb.dataset.i]; if (c && addLx(c)) n++; });
+  store();
+  lxd.close();
+  render();
+  toast(n + (n === 1 ? ' Zeit übernommen' : ' Zeiten übernommen'));
+};
+
+/* Wettkampf-Ansicht */
+function meets(bahn, ul) {
+  const g = {};
+  DATA.forEach(s => {
+    if (s.bahn !== bahn) return;
+    let min = Infinity;
+    rowsOf(s).slice().sort((a, b) => a.d.localeCompare(b.d) || rk(a) - rk(b) || a.e - b.e).forEach(r => {
+      const pb = min < Infinity && r.e < min;
+      min = Math.min(min, r.e);
+      const k = r.w + '|' + r.d.slice(0, 7);
+      (g[k] = g[k] || { w: r.w, rows: [] }).rows.push({ r, s, pb });
+    });
+  });
+  const list = Object.keys(g).map(k => {
+    const m = g[k], ds = m.rows.map(x => x.r.d).sort();
+    m.d0 = ds[0];
+    m.d1 = ds[ds.length - 1];
+    return m;
+  }).sort((a, b) => b.d1.localeCompare(a.d1));
+  if (!list.length) ul.append(el('li', 'hint', 'Noch keine Wettkämpfe.'));
+  list.forEach((m, idx) => {
+    const li = el('li'), row = el('button', 'row mr'), mid = el('span', 'mid'), end = el('span', 'end');
+    li.style.setProperty('--i', Math.min(idx, 10));
+    const pbs = m.rows.filter(x => x.pb).length, n = m.rows.length;
+    mid.append(el('span', 'n', m.w), el('span', 'd', fmtDate(m.d0) + (m.d1 !== m.d0 ? ' bis ' + fmtDate(m.d1) : '') + ', ' + n + (n === 1 ? ' Start' : ' Starts')));
+    if (pbs) end.append(el('span', 'pb', pbs + (pbs === 1 ? ' Bestzeit' : ' Bestzeiten')));
+    end.append(el('i', 'chev'));
+    row.append(mid, end);
+    row.setAttribute('aria-expanded', 'false');
+    const sp = el('div', 'splits mt'), sw = el('div', 'sw'), clip = el('div', 'clip');
+    sp.inert = true;
+    m.rows.sort((a, b) => a.r.d.localeCompare(b.r.d) || rk(a.r) - rk(b.r) || parseInt(a.s.title) - parseInt(b.s.title)).forEach(x => {
+      const l = el('span', 'n', x.s.title);
+      if (x.r.rd) l.append(' ', el('b', 'rd', x.r.rd));
+      const t = el('span', 'sv', fmt(x.r.e));
+      if (x.pb) t.append(' ', el('span', 'star', '★'));
+      const line = el('div', 'ms');
+      line.append(l, t);
+      sp.append(line);
+    });
+    row.onclick = () => {
+      const o = !sw.classList.contains('open');
+      sw.classList.toggle('open', o);
+      sp.inert = !o;
+      row.setAttribute('aria-expanded', String(o));
+    };
+    clip.append(sp);
+    sw.append(clip);
+    li.append(row, sw);
+    ul.append(li);
+  });
+}
+
+/* CSV-Export */
+const xt = x => {
+  const m = Math.floor(x / 60), s = (x - m * 60).toFixed(2).replace('.', ',');
+  return '0:' + String(m).padStart(2, '0') + ':' + (s.length < 5 ? '0' + s : s);
+};
+function csvText() {
+  const cols = [];
+  DATA.forEach(s => s.cols.forEach(c => { if (!cols.includes(c)) cols.push(c); }));
+  const q = t => (/[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t);
+  const lines = [['Bahn', 'Strecke', 'Datum', 'Wettkampf', 'Lauf', 'Endzeit'].concat(cols).join(';')];
+  DATA.forEach(s => rowsOf(s).slice().sort((a, b) => a.d.localeCompare(b.d) || rk(a) - rk(b)).forEach(r => {
+    lines.push([s.bahn, s.title, fmtDate(r.d), q(r.w), r.rd, xt(r.e)].concat(cols.map(c => {
+      const i = s.cols.indexOf(c);
+      return i < 0 || r.v[i] == null ? '' : xt(r.v[i]);
+    })).join(';'));
+  }));
+  return '\uFEFF' + lines.join('\r\n');
+}
+$('#csv').onclick = async () => {
+  const blob = new Blob([csvText()], { type: 'text/csv;charset=utf-8' });
+  const f = new File([blob], 'zeiten.csv', { type: 'text/csv' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const a = el('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = f.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+
+/* Rechner: Rennplan und Umrechner */
+const cd = $('#cd');
+let cmode = 'plan';
+const bestOf = rs => rs.reduce((a, r) => (r.e < a.e ? r : a));
+const fld = (b, t, inp) => { const l = el('label', '', t); l.append(inp); b.append(l); return inp; };
+const tIn = () => {
+  const i = el('input', 'tf');
+  i.inputMode = 'numeric';
+  i.autocomplete = 'off';
+  i.placeholder = '0,00';
+  i.oninput = () => { i.value = mask(i.value); };
+  return i;
+};
+const opt = (sel, v, t) => { const o = el('option', '', t); o.value = v; sel.append(o); };
+function planUI() {
+  const b = $('#cb');
+  b.replaceChildren();
+  const opts = DATA.map((s, i) => [i, s]).filter(x => x[1].cols.some(c => /^Split \d+$/.test(c)));
+  if (!opts.length) { b.append(el('p', 'hint', 'Keine Strecke mit Zwischenzeiten vorhanden.')); return; }
+  const sel = el('select'), mo = el('select'), zi = tIn(), out = el('div', 'pt');
+  opts.forEach(x => opt(sel, x[0], x[1].title + ' ' + x[1].bahn));
+  if (opts.some(x => x[0] === cur)) sel.value = cur;
+  [['best', 'Wie bei deiner Bestzeit'], ['eq', 'Gleichmäßig'], ['neg', 'Zweite Hälfte schneller']].forEach(x => opt(mo, x[0], x[1]));
+  const calc = () => {
+    out.replaceChildren();
+    const s = DATA[+sel.value], tz = parseT(zi.value);
+    if (!(tz > 0)) return;
+    const ix = s.cols.map((c, i) => (/^Split \d+$/.test(c) ? i : -1)).filter(i => i >= 0), n = ix.length;
+    const rs = rowsOf(s).filter(r => ix.every(i => Number.isFinite(r.v[i])));
+    const ref = rs.length ? bestOf(rs) : null;
+    const w = mo.value === 'best' && ref ? ix.map(i => ref.v[i])
+      : mo.value === 'neg' ? ix.map((_, k) => 1 + .012 * ((n - 1) / 2 - k) / ((n - 1) / 2 || 1))
+      : ix.map(() => 1);
+    const tot = w.reduce((a, x) => a + x, 0);
+    let acc = 0, prev = 0, rc = 0;
+    out.append(...['Strecke', 'Split', 'Gesamt', ref ? 'Abstand' : ''].map(t => el('b', 'h', t)));
+    w.forEach((x, k) => {
+      acc += x;
+      const cum = Math.round(tz * acc / tot * 100) / 100;
+      if (ref) rc += ref.v[ix[k]];
+      out.append(el('span', '', (k + 1) * 50 + 'm'), el('span', '', fmt(Math.round((cum - prev) * 100) / 100)), el('span', '', fmt(cum)), el('span', 'm', ref ? sgn(cum - Math.round(rc * 100) / 100) : ''));
+      prev = cum;
+    });
+  };
+  const setZ = () => {
+    const s = DATA[+sel.value], rs = rowsOf(s), v = goals[gkey(s)] || (rs.length ? bestOf(rs).e : 0);
+    zi.value = v ? mask(String(toD(v))) : '';
+  };
+  fld(b, 'Strecke', sel);
+  fld(b, 'Zielzeit', zi);
+  fld(b, 'Aufteilung der Zwischenzeiten', mo);
+  b.append(out, el('p', 'hint', 'Der Abstand zeigt, wie viel schneller oder langsamer du an jeder Marke als bei deiner Bestzeit wärst.'));
+  sel.onchange = () => { setZ(); calc(); };
+  mo.onchange = calc;
+  zi.addEventListener('input', calc);
+  setZ();
+  calc();
+}
+function convUI() {
+  const b = $('#cb');
+  b.replaceChildren();
+  const ks = DATA.map((s, i) => [i, s]).filter(x => x[1].bahn === 'Kurzbahn' && rowsOf(x[1]).length);
+  if (!ks.length) { b.append(el('p', 'hint', 'Noch keine Kurzbahn-Zeiten vorhanden.')); return; }
+  const sel = el('select'), zi = tIn(), ti = el('input'), out = el('div'), note = el('p', 'hint');
+  ks.forEach(x => opt(sel, x[0], x[1].title));
+  ti.inputMode = 'decimal';
+  ti.autocomplete = 'off';
+  const ts = [];
+  ks.forEach(x => {
+    const l = DATA.find(y => y.bahn === 'Langbahn' && y.title === x[1].title);
+    if (!l || !rowsOf(l).length) return;
+    const t = (bestOf(rowsOf(l)).e - bestOf(rowsOf(x[1])).e) / (parseInt(x[1].title) / 50);
+    if (t >= .3 && t <= 2.5) ts.push(t);
+  });
+  const my = ts.length ? ts.reduce((a, x) => a + x, 0) / ts.length : null;
+  ti.value = (my || 1).toFixed(2).replace('.', ',');
+  note.textContent = (my ? 'Der Wert pro Wende ist aus deinen Bestzeiten auf beiden Bahnen berechnet. ' : 'Der Wert pro Wende ist ein grober Standardwert. ') + 'Offizielle Umrechnungen, zum Beispiel für Pflichtzeiten, können abweichen.';
+  const setK = () => {
+    const rs = rowsOf(DATA[+sel.value]);
+    zi.value = mask(String(toD(bestOf(rs).e)));
+  };
+  const calc = () => {
+    out.replaceChildren();
+    const s = DATA[+sel.value], k = parseT(zi.value), t = parseFloat(ti.value.replace(',', '.')), d = parseInt(s.title) / 50;
+    if (!(k > 0) || !(t >= 0)) return;
+    const lang = Math.round((k + t * d) * 100) / 100;
+    out.append(el('div', 'big2', fmt(lang)), el('p', 'hint', 'Geschätzte Langbahn-Zeit, ' + sgn(lang - k) + ' gegenüber der Kurzbahn-Zeit, bei ' + d + ' Wenden weniger.'));
+    const l = DATA.find(y => y.bahn === 'Langbahn' && y.title === s.title);
+    if (l && rowsOf(l).length) {
+      const lb = bestOf(rowsOf(l)).e, df = lang - lb;
+      out.append(el('p', 'hint', 'Deine Langbahn-Bestzeit ist ' + fmt(lb) + '. Die Schätzung liegt ' + Math.abs(df).toFixed(2).replace('.', ',') + ' s ' + (df > 0 ? 'darüber' : 'darunter') + '.'));
+    }
+  };
+  fld(b, 'Strecke', sel);
+  fld(b, 'Kurzbahn-Zeit', zi);
+  fld(b, 'Sekunden pro Wende', ti);
+  b.append(out, note);
+  sel.onchange = () => { setK(); calc(); };
+  zi.addEventListener('input', calc);
+  ti.oninput = calc;
+  setK();
+  calc();
+}
+function calcUI() {
+  $$('#cm button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === cmode));
+  (cmode === 'plan' ? planUI : convUI)();
+}
+$$('#cm button').forEach(x => { x.onclick = () => { cmode = x.dataset.c; calcUI(); }; });
+const openCalc = m => { cmode = m; md.close(); calcUI(); cd.showModal(); };
+$('#tp').onclick = () => openCalc('plan');
+$('#tc').onclick = () => openCalc('conv');
+$('#cc').onclick = () => cd.close();
+
+/* Profile */
+const sha = async (salt, pin) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)))].map(x => x.toString(16).padStart(2, '0')).join('');
+const saveProfiles = () => sv(PK, profiles);
+const switchTo = id => { sv('zeiten-aktiv-v1', id); location.reload(); };
+const okKey = id => 'zeiten-ok-' + id;
+function buildProfiles() {
+  const l = $('#pfl');
+  l.replaceChildren();
+  profiles.forEach(p => {
+    const b = el('button', '', p.name);
+    if (p.hash) b.append(el('small', '', 'gesperrt'));
+    b.setAttribute('aria-pressed', p.id === activeId);
+    b.onclick = () => { if (p.id !== activeId) switchTo(p.id); };
+    l.append(b);
+  });
+  $('#pfx').hidden = PROF.id === 'p1';
+}
+let pfEdit = false;
+function openPf(edit) {
+  pfEdit = edit;
+  $('#pfh').textContent = edit ? 'Profil bearbeiten' : 'Neues Profil';
+  $('#pfname').value = edit ? PROF.name : '';
+  $('#pfpw').value = '';
+  $('#pfe').textContent = '';
+  $('#pfrm').hidden = !(edit && PROF.hash);
+  md.close();
+  $('#pfd').showModal();
+}
+$('#pfn').onclick = () => openPf(false);
+$('#pfp').onclick = () => openPf(true);
+$('#pfc').onclick = () => $('#pfd').close();
+$('#pff').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('#pfname').value.trim().replace(/\s+/g, ' '), pw = $('#pfpw').value, er = $('#pfe');
+  if (!name) { er.textContent = 'Bitte einen Namen eintragen.'; return; }
+  if (pw && pw.length < 4) { er.textContent = 'Das Passwort braucht mindestens 4 Zeichen.'; return; }
+  const p = pfEdit ? PROF : { id: 'p' + Date.now().toString(36), name, base: false };
+  p.name = name;
+  if (pw) { p.salt = Math.random().toString(36).slice(2); p.hash = await sha(p.salt, pw); }
+  if (!pfEdit) profiles.push(p);
+  saveProfiles();
+  if (!pfEdit) { try { sessionStorage.setItem(okKey(p.id), '1'); } catch (x) {} switchTo(p.id); return; }
+  buildProfiles();
+  $('#pfd').close();
+};
+$('#pfrm').onclick = () => { delete PROF.salt; delete PROF.hash; saveProfiles(); buildProfiles(); $('#pfd').close(); };
+{
+  const x = $('#pfx');
+  let armed = false;
+  x.onclick = () => {
+    if (!armed) {
+      armed = true;
+      x.textContent = 'Wirklich löschen? Alle Zeiten dieses Profils gehen verloren.';
+      setTimeout(() => { armed = false; x.textContent = 'Dieses Profil löschen'; }, 4000);
+      return;
+    }
+    ['eigene', 'ziele', 'strecken', 'design', 'foto', 'name'].forEach(k => { try { localStorage.removeItem('zeiten-' + k + '-v1@' + PROF.id); } catch (e) {} });
+    profiles = profiles.filter(p => p.id !== PROF.id);
+    saveProfiles();
+    switchTo('p1');
+  };
+}
+const lock = $('#lock');
+let unlocked = false;
+try { unlocked = sessionStorage.getItem(okKey(PROF.id)) === '1'; } catch (e) {}
+if (PROF.hash && !unlocked) {
+  lock.hidden = false;
+  document.body.classList.add('locked');
+  $('#lkn').textContent = PROF.name;
+}
+$('#lko').onclick = async () => {
+  if (await sha(PROF.salt, $('#lkp').value) === PROF.hash) {
+    try { sessionStorage.setItem(okKey(PROF.id), '1'); } catch (e) {}
+    lock.hidden = true;
+    document.body.classList.remove('locked');
+    $('#lkp').value = '';
+    $('#lke').textContent = '';
+  } else $('#lke').textContent = 'Falsches Passwort.';
+};
+$('#lkp').onkeydown = e => { if (e.key === 'Enter') $('#lko').click(); };
+profiles.filter(p => p.id !== PROF.id).forEach(p => {
+  const b = el('button', 'link wide', 'Zu „' + p.name + '“ wechseln');
+  b.onclick = () => switchTo(p.id);
+  $('#lks').append(b);
+});
+
+applyDesign();
+buildDesign();
+buildProfiles();
 render();
 if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
