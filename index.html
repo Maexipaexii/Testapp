@@ -169,9 +169,29 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;height:46
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 #ft{grid-template-columns:repeat(2,minmax(0,1fr))}
 .themes,.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+#cloudgate{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#cloudgate .cw{width:100%;max-width:380px;background:var(--surf);border:1px solid var(--hair);border-radius:24px;padding:24px}
+#cloudgate h2{margin-bottom:8px}#cloudgate label{display:block;margin-top:14px;color:var(--mut);font-size:14px}
+#cloudgate input{display:block;margin-top:6px}#cloudgate .hint{line-height:1.45}#cloudstatus{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
+<div id="cloudgate">
+  <div class="cw">
+    <h2>Zeiten – Cloud-Synchronisierung</h2>
+    <p class="hint">Melde dich mit derselben E-Mail-Adresse auf allen Geräten an. Deine Profile und Zeiten werden dann geräteübergreifend gespeichert.</p>
+    <form id="cloudform">
+      <label>E-Mail<input id="cloudemail" type="email" autocomplete="email" required></label>
+      <label>Passwort<input id="cloudpassword" type="password" autocomplete="current-password" minlength="6" required></label>
+      <p id="clouderror" class="err" role="alert"></p>
+      <button class="save" type="submit">Anmelden</button>
+      <button class="save alt" type="button" id="cloudsignup">Konto erstellen</button>
+    </form>
+    <p class="hint">Ein Konto ist nötig, damit deine Daten privat bleiben. Verwende auf jedem Gerät dasselbe Konto.</p>
+    <div id="cloudstatus">Verbindung wird vorbereitet …</div>
+  </div>
+</div>
 <main>
   <div class="top">
     <div class="pill" id="bahn" role="group" aria-label="Bahn"><button data-b="Langbahn">Langbahn</button><button data-b="Kurzbahn">Kurzbahn</button></div>
@@ -282,10 +302,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <button class="save" id="lxok" hidden>Ausgewählte übernehmen</button>
 </dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const BASE0 = [{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4","zweite 100m"],"rows":[{"d":"2026-04-26","w":"DM Vorlauf","e":139.89,"v":[31.44,36.07,67.51,35.87,103.38,36.51,72.38]},{"d":"2026-06-12","w":"DJM Finale","e":138.36,"v":[31.22,35.03,66.25,36.04,102.29,36.07,72.11]},{"d":"2026-06-12","w":"DJM Vorlauf","e":140.29,"v":[31.56,35.92,67.48,36.21,103.69,36.6,72.81]},{"d":"2026-02-28","w":"S&F Vorlauf","e":141.11,"v":[32.32,36.11,68.43,36.39,104.82,36.29,72.68]},{"d":"2025-05-04","w":"DM Vorlauf","e":141.74,"v":[31.99,35.98,67.97,36.4,104.37,37.37,73.77]},{"d":"2025-05-04","w":"DM Finale","e":140.82,"v":[31.36,35.75,67.11,36.56,103.67,37.15,73.71]},{"d":"2025-06-15","w":"DJM Vorlauf","e":140.96,"v":[31.55,35.72,67.27,36.6,103.87,37.09,73.69]},{"d":"2026-02-28","w":"S&F Finale","e":140.58,"v":[31.6,35.74,67.34,36.66,104.0,36.58,73.24]},{"d":"2026-01-31","w":"LUX Vorlauf","e":140.72,"v":[31.32,35.65,66.97,36.84,103.81,36.91,73.75]},{"d":"2026-05-16","w":"NRW Jahrgang","e":141.79,"v":[31.35,36.09,67.44,36.87,104.31,37.48,74.35]},{"d":"2026-01-31","w":"LUX Finale","e":141.62,"v":[31.84,35.92,67.76,36.88,104.64,36.98,73.86]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":143.47,"v":[32.55,36.6,69.15,37.09,106.24,37.23,74.32]},{"d":"2025-06-15","w":"DJM Finale","e":141.52,"v":[31.35,35.66,67.01,37.12,104.13,37.39,74.51]},{"d":"2025-03-15","w":"S&F Finale","e":143.6,"v":[32.88,36.34,69.22,37.54,106.76,36.84,74.38]},{"d":"2026-03-21","w":"NRW Offen Finale","e":145.22,"v":[32.73,37.05,69.78,37.54,107.32,37.9,75.44]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":146.86,"v":[33.15,37.15,70.3,38.22,108.52,38.34,76.56]},{"d":"2025-03-15","w":"S&F Vorlauf","e":146.31,"v":[33.95,37.07,71.02,38.48,109.5,36.81,75.29]},{"d":"2025-04-05","w":"NRW Offen Finale","e":147.29,"v":[33.31,37.11,70.42,38.63,109.05,38.24,76.87]},{"d":"2025-05-24","w":"NRW Jahrgang","e":144.74,"v":[null,null,69.34,null,null,null,75.4]}],"bahn":"Langbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2026-04-24","w":"DM Vorlauf","e":64.36,"v":[30.32,34.04]},{"d":"2026-05-17","w":"NRW Jahrgang","e":64.55,"v":[30.54,34.01]},{"d":"2026-06-11","w":"DJM Finale","e":64.9,"v":[30.38,34.52]},{"d":"2026-06-11","w":"DJM Vorlauf","e":65.43,"v":[30.92,34.51]},{"d":"2026-03-01","w":"S&F Finale","e":65.69,"v":[31.32,34.37]},{"d":"2026-01-31","w":"LUX Vorlauf","e":66.0,"v":[31.0,35.0]},{"d":"2026-03-01","w":"S&F Vorlauf","e":66.02,"v":[31.27,34.75]},{"d":"2025-06-13","w":"DJM Vorlauf","e":66.55,"v":[31.2,35.35]},{"d":"2026-03-22","w":"NRW Offen Finale","e":67.18,"v":[32.1,35.08]},{"d":"2025-03-15","w":"S&F Finale","e":67.26,"v":[31.58,35.68]},{"d":"2025-07-05","w":"Heidelberg Finale","e":67.26,"v":[31.69,35.57]},{"d":"2026-03-22","w":"NRW Offen Vorlauf","e":67.32,"v":[31.86,35.46]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":67.61,"v":[32.02,35.59]},{"d":"2025-03-15","w":"S&F Vorlauf","e":67.84,"v":[32.16,35.68]},{"d":"2025-04-05","w":"NRW Offen Finale","e":67.88,"v":[31.91,35.97]},{"d":"2025-05-24","w":"NRW Jahrgang","e":68.01,"v":[32.24,35.77]},{"d":"2025-03-22","w":"Stadtmeisterschaften","e":68.22,"v":[32.54,35.68]},{"d":"2025-03-29","w":"Bezirk","e":68.58,"v":[32.45,36.13]},{"d":"2025-07-05","w":"Heidelberg Vorlauf","e":69.24,"v":[32.25,36.99]}],"bahn":"Langbahn"},{"title":"200m Lagen","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2026-06-10","w":"DJM Vorlauf","e":128.95,"v":[27.57,34.19,61.76,36.43,98.19,30.76]},{"d":"2026-04-25","w":"DM Vorlauf","e":129.0,"v":[27.47,34.69,62.16,35.85,98.01,30.99]},{"d":"2026-06-10","w":"DJM Finale","e":129.51,"v":[27.34,34.28,61.62,36.77,98.39,31.12]},{"d":"2026-03-01","w":"S&F Finale","e":130.33,"v":[28.08,35.07,63.15,35.66,98.81,31.52]},{"d":"2026-05-16","w":"NRW Jahrgang","e":130.96,"v":[27.71,35.7,63.41,36.51,99.92,31.04]},{"d":"2026-03-01","w":"S&F Vorlauf","e":132.02,"v":[28.07,35.21,63.28,37.32,100.6,31.42]},{"d":"2025-05-03","w":"DM Vorlauf","e":132.99,"v":[28.22,35.53,63.75,36.59,100.34,32.65]},{"d":"2026-02-01","w":"LUX Vorlauf","e":133.16,"v":[28.5,35.72,64.22,37.09,101.31,31.85]},{"d":"2026-03-21","w":"NRW Offen Finale","e":133.48,"v":[28.38,36.11,64.49,36.63,101.12,32.36]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":133.67,"v":[28.3,null,null,null,null,null]},{"d":"2025-03-29","w":"Bezirk","e":134.25,"v":[29.24,36.49,65.73,37.27,103.0,31.25]},{"d":"2025-06-12","w":"DJM Vorlauf","e":134.66,"v":[28.51,36.81,65.32,37.07,102.39,32.27]},{"d":"2025-05-24","w":"NRW Jahrgang","e":136.01,"v":[28.68,36.88,65.56,37.52,103.08,32.93]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":137.22,"v":[29.21,36.64,65.85,38.31,104.16,33.06]},{"d":"2025-04-05","w":"NRW Offen Finale","e":138.66,"v":[29.37,38.44,67.81,38.4,106.21,32.45]}],"bahn":"Langbahn"},{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2025-11-01","w":"NRW Jahrgang","e":135.66,"v":[30.4,34.78,65.18,35.02,100.2,35.46]},{"d":"2025-11-16","w":"DKM Vorlauf","e":136.11,"v":[30.73,34.28,65.01,35.18,100.19,35.92]},{"d":"2026-01-10","w":"DMS Oberliga","e":138.29,"v":[null,null,66.25,null,null,null]},{"d":"2024-11-01","w":"NRW Jahrgang","e":138.59,"v":[31.5,35.61,67.11,35.92,103.03,35.56]},{"d":"2024-11-17","w":"DKM Vorlauf","e":138.59,"v":[31.17,35.24,66.41,36.33,102.74,35.85]},{"d":"2024-11-30","w":"DMS Bundesliga","e":139.89,"v":[31.58,35.71,67.29,36.66,103.95,35.94]}],"bahn":"Kurzbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2025-11-01","w":"NRW Vorlauf","e":63.67,"v":[29.97,33.7]},{"d":"2025-09-27","w":"Bezirk","e":63.93,"v":[30.18,33.75]},{"d":"2025-11-13","w":"DKM Vorlauf","e":64.02,"v":[30.32,33.7]},{"d":"2025-11-01","w":"NRW Finale","e":64.04,"v":[30.37,33.67]},{"d":"2025-09-20","w":"Stadtmeisterschaften","e":65.71,"v":[31.28,34.43]},{"d":"2026-01-10","w":"DMS Oberliga","e":64.24,"v":[null,null]}],"bahn":"Kurzbahn"}];
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (window.__cloudSchedule) window.__cloudSchedule(); }
 const PK = 'zeiten-profile-v1';
 let profiles = ld(PK, null) || [{ id: 'p1', name: 'Mein Profil', base: true }];
 let activeId = ld('zeiten-aktiv-v1', 'p1');
@@ -1257,6 +1278,91 @@ applyDesign();
 buildDesign();
 buildProfiles();
 render();
+
+// Supabase: ein privater Cloud-Datensatz pro angemeldetem Benutzer.
+const SUPABASE_URL = 'https://tqeonygnyyirpjlqlptv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Z6vUMZZqYq1v4fhx8MIy4A_AX-qHiAE';
+const cloudClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const cloudGate = document.getElementById('cloudgate');
+const cloudErr = document.getElementById('clouderror');
+const cloudStatus = document.getElementById('cloudstatus');
+let cloudUser = null, cloudReady = false, cloudTimer = null, cloudLastUpdated = null;
+const localSnapshot = () => {
+  const out = {};
+  for (let i=0; i<localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('zeiten-')) out[k] = localStorage.getItem(k);
+  }
+  return out;
+};
+const applySnapshot = snap => {
+  for (const k of Object.keys(localStorage)) if (k.startsWith('zeiten-')) localStorage.removeItem(k);
+  for (const [k,v] of Object.entries(snap || {})) if (k.startsWith('zeiten-')) localStorage.setItem(k, v);
+};
+async function cloudSave() {
+  if (!cloudUser || !cloudReady) return;
+  cloudStatus.textContent = 'Synchronisiere …';
+  const {data,error} = await cloudClient.from('app_state').upsert({user_id:cloudUser.id,data:localSnapshot(),updated_at:new Date().toISOString()},{onConflict:'user_id'}).select('updated_at').single();
+  if (error) { cloudStatus.textContent = 'Cloud-Fehler: ' + error.message; return; }
+  cloudLastUpdated = data.updated_at;
+  cloudStatus.textContent = 'Synchronisiert';
+}
+window.__cloudSchedule = () => {
+  if (!cloudUser || !cloudReady) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(cloudSave, 700);
+};
+async function cloudStart(user) {
+  cloudUser = user;
+  cloudReady = false;
+  cloudStatus.textContent = 'Lade deine Cloud-Daten …';
+  const {data,error} = await cloudClient.from('app_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if (error) { cloudStatus.textContent = 'Datenbank noch nicht eingerichtet: ' + error.message; cloudGate.hidden = false; return; }
+  if (data && data.data) {
+    const remote = JSON.stringify(data.data), local = JSON.stringify(localSnapshot());
+    cloudLastUpdated = data.updated_at;
+    if (remote !== local) { applySnapshot(data.data); location.reload(); return; }
+  } else {
+    cloudReady = true;
+    await cloudSave();
+  }
+  cloudReady = true;
+  cloudGate.hidden = true;
+  cloudStatus.textContent = 'Mit der Cloud verbunden';
+  // Andere Geräte regelmäßig auf neuere Änderungen prüfen.
+  setInterval(async () => {
+    if (!cloudUser || !cloudReady) return;
+    const r = await cloudClient.from('app_state').select('data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+    if (r.data && r.data.updated_at && cloudLastUpdated && Date.parse(r.data.updated_at) > Date.parse(cloudLastUpdated) + 1000) {
+      applySnapshot(r.data.data);
+      location.reload();
+    }
+  }, 12000);
+}
+document.getElementById('cloudform').addEventListener('submit', async e => {
+  e.preventDefault(); cloudErr.textContent = '';
+  const email = document.getElementById('cloudemail').value.trim();
+  const password = document.getElementById('cloudpassword').value;
+  const {data,error} = await cloudClient.auth.signInWithPassword({email,password});
+  if (error) { cloudErr.textContent = error.message; return; }
+  await cloudStart(data.user);
+});
+document.getElementById('cloudsignup').addEventListener('click', async () => {
+  cloudErr.textContent = '';
+  const email = document.getElementById('cloudemail').value.trim();
+  const password = document.getElementById('cloudpassword').value;
+  if (!email || password.length < 6) { cloudErr.textContent = 'Bitte E-Mail und ein Passwort mit mindestens 6 Zeichen eingeben.'; return; }
+  const {data,error} = await cloudClient.auth.signUp({email,password});
+  if (error) { cloudErr.textContent = error.message; return; }
+  if (data.session && data.user) await cloudStart(data.user);
+  else cloudErr.textContent = 'Konto erstellt. Bitte bestätige deine E-Mail und melde dich danach an.';
+});
+(async () => {
+  const {data,error} = await cloudClient.auth.getSession();
+  if (error) { cloudStatus.textContent = error.message; return; }
+  if (data.session) await cloudStart(data.session.user);
+  else { cloudGate.hidden = false; cloudStatus.textContent = 'Bitte anmelden oder ein Konto erstellen.'; }
+})();
 if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
