@@ -161,6 +161,14 @@ body:has(dialog[open]),body.locked{overflow:hidden}
 dialog{padding-top:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 dialog header{position:sticky;top:0;z-index:2;background:var(--bg);padding:20px 0 12px;margin-bottom:2px}
 #dlg,#md,#lxd,#cd{height:90vh;height:90dvh}
+
+dialog{overflow-x:hidden;max-width:min(520px,100vw);touch-action:pan-y}
+dialog form,dialog header,dialog label,#ft,#nw{min-width:0;max-width:100%}
+dialog input,dialog select{width:100%;min-width:0;max-width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;height:46px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+#ft{grid-template-columns:repeat(2,minmax(0,1fr))}
+.themes,.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 </head>
 <body>
