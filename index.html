@@ -238,7 +238,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <p class="sec">Werkzeuge</p>
   <div class="two"><button class="save alt" id="tp">Rennplan</button><button class="save alt" id="tc">Umrechner</button></div>
   <p class="sec">Protokoll importieren</p>
-  <p class="hint">Liest Ergebnisdateien im Lenex-Format (.lxf oder .lef) ein und sucht darin deinen Namen.</p>
+  <p class="hint">Liest Ergebnisdateien im Lenex-Format (.lxf, .lef) oder DSV-Format (.dsv, DSV7/DSV8) ein und sucht darin deinen Namen.</p>
   <button class="save alt" id="lx">Protokoll importieren</button>
   <p class="sec">Backup</p>
   <p class="hint">Speichere deine eigenen Zeiten, Ziele, Strecken und dein Design als Datei, zum Beispiel in iCloud Drive. Beim Laden werden die Daten auf diesem Gerät ersetzt.</p>
@@ -297,7 +297,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <header><h2 id="lxh">Protokoll importieren</h2><button type="button" id="lxc" class="link">Schließen</button></header>
   <label>Dein Name im Protokoll<input id="lxn" placeholder="Vorname Nachname" autocomplete="off" autocapitalize="words"></label>
   <button class="save alt" id="lxp">Datei wählen</button>
-  <input type="file" id="lxf" hidden>
+  <input type="file" id="lxf" accept=".lxf,.lef,.xml,.dsv,.txt,text/plain" hidden>
   <label id="lxwl" hidden>Wettkampfname (kannst du ändern)<input id="lxw" autocomplete="off"></label>
   <p class="hint" id="lxs"></p>
   <div id="lxl"></div>
@@ -912,21 +912,138 @@ function lenexFind(doc, query) {
 }
 /* LENEX-END */
 
+/* DSV7/DSV8-START */
+const DSV_STROKE = {
+  '10': 'FREE', '1': 'FREE',
+  '20': 'BREAST', '2': 'BREAST',
+  '30': 'BACK', '3': 'BACK',
+  '40': 'FLY', '4': 'FLY',
+  '50': 'MEDLEY', '5': 'MEDLEY', '60': 'MEDLEY', '6': 'MEDLEY'
+};
+const dsvDate = s => {
+  const m = (s || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+};
+const dsvTime = s => {
+  const t = (s || '').trim();
+  if (!t || /^(NT|DSQ|DNS|AB|NP|EX|RR)$/i.test(t)) return null;
+  const parts = t.split(':').map(x => parseFloat(x.replace(',', '.')));
+  if (parts.some(Number.isNaN)) return null;
+  return Math.round(parts.reduce((a, x) => a * 60 + x, 0) * 100) / 100;
+};
+function decodeDsv(buf) {
+  const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+  if (!utf8.includes('\uFFFD')) return utf8;
+  try { return new TextDecoder('windows-1252').decode(buf); } catch (e) { return utf8; }
+}
+function isDsvText(txt) {
+  return /^(?:DSV|C;|F;|P;|E;|R;)/m.test(txt);
+}
+function dsvFind(txt, query) {
+  const lines = txt.replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+  const q = nrm(query).split(/[\s,]+/).filter(Boolean);
+  let meet = '', defaultBahn = null, curDate = '', curBahn = null;
+  const events = {};
+  const athletes = {};
+  const found = [];
+  let indiv = 0, relays = 0, skipped = 0, lastRes = null;
+
+  for (const line of lines) {
+    const f = line.split(';').map(x => x.trim());
+    const tag = f[0];
+    if (tag === 'C') {
+      meet = f[1] || f[2] || meet;
+    } else if (tag === 'F') {
+      curDate = dsvDate(f[1]) || curDate;
+      const b = f[2] || f[3] || '';
+      if (/50|L|LCM/i.test(b)) curBahn = 'Langbahn';
+      else if (/25|K|SCM/i.test(b)) curBahn = 'Kurzbahn';
+      if (!defaultBahn) defaultBahn = curBahn;
+    } else if (tag === 'E') {
+      const wk = f[1];
+      const dist = parseInt(f[2], 10) || 0;
+      const stroke = DSV_STROKE[f[3]] || DSV_STROKE[(f[3] || '').slice(0, 1)] || null;
+      const rdRaw = (f[5] || f[4] || '').toUpperCase();
+      const rd = rdRaw.startsWith('V') ? 'V' : rdRaw.startsWith('F') ? 'F' : '';
+      const d = dsvDate(f[6]) || curDate;
+      const bRaw = f[7] || '';
+      const bahn = /50|L|LCM/i.test(bRaw) ? 'Langbahn' : /25|K|SCM/i.test(bRaw) ? 'Kurzbahn' : (curBahn || defaultBahn);
+      if (wk) events[wk] = { d, bahn, dist, stroke, rd };
+    } else if (tag === 'P') {
+      const id = f[1];
+      const last = f[2] || '', first = f[3] || '';
+      const jg = (f[5] || '').slice(0, 4);
+      const club = f[8] || f[7] || '';
+      if (id) athletes[id] = { who: `${first} ${last}`.trim(), jg, club };
+    } else if (tag === 'R') {
+      indiv++;
+      lastRes = null;
+      const aid = f[1], wk = f[2];
+      const a = athletes[aid], ev = events[wk];
+      if (!a || !ev || !ev.bahn || !ev.stroke || !ev.dist) continue;
+      const full = nrm(`${a.who} ${a.club}`);
+      if (!q.length || !q.every(t => full.includes(t))) continue;
+      const status = (f[6] || f[5] || '').toUpperCase();
+      if (/DSQ|DNS|AB|NP|EX|RR/.test(status)) continue;
+      const e = dsvTime(f[7] || f[5]);
+      if (e == null) continue;
+      const item = {
+        who: a.who, jg: a.jg, club: a.club,
+        bahn: ev.bahn, dist: ev.dist, stroke: ev.stroke,
+        d: ev.d || curDate, rd: ev.rd, e, cum: [], relay: false
+      };
+      found.push(item);
+      lastRes = item;
+    } else if (tag === 'S' && lastRes) {
+      for (let i = 1; i + 1 < f.length; i += 2) {
+        const dist = parseInt(f[i], 10);
+        const t = dsvTime(f[i + 1]);
+        if (dist > 0 && dist < lastRes.dist && t != null) {
+          lastRes.cum.push([dist, t]);
+        }
+      }
+    } else if (tag === 'Y') {
+      relays++;
+      lastRes = null;
+      const wk = f[1], pos = f[2], aid = f[3];
+      const a = athletes[aid], ev = events[wk];
+      if (!a || !ev || !ev.bahn || !ev.stroke || !ev.dist) continue;
+      const full = nrm(`${a.who} ${a.club}`);
+      if (!q.length || !q.every(t => full.includes(t))) continue;
+      if (pos && pos !== '1') { skipped++; continue; }
+      const e = dsvTime(f[6] || f[5]);
+      if (e == null) continue;
+      found.push({
+        who: a.who, jg: a.jg, club: a.club,
+        bahn: ev.bahn, dist: ev.dist, stroke: ev.stroke === 'MEDLEY' ? 'BACK' : ev.stroke,
+        d: ev.d || curDate, rd: ev.rd, e, cum: [], relay: true
+      });
+    }
+  }
+  found.sort((a, b) => b.d.localeCompare(a.d) || a.dist - b.dist);
+  return {
+    meet, bahn: defaultBahn, found, skipped,
+    athletes: Object.keys(athletes).length, indiv, relays
+  };
+}
+/* DSV7/DSV8-END */
+
 const lxd = $('#lxd'), lxn = $('#lxn'), lxs = $('#lxs'), lxl = $('#lxl'), lxok = $('#lxok');
-let lxdoc = null, lxres = [], lxmeet = '', lxT;
+let lxdoc = null, lxmode = 'lenex', lxdsv = '', lxres = [], lxmeet = '', lxT;
 lxn.value = ld(K('zeiten-name-v1'), '');
 const sName = c => c.dist + 'm ' + STROKE[c.stroke];
 const dupOf = (s, c) => !!s && rowsOf(s).some(r => r.d === c.d && Math.abs(r.e - c.e) < .006);
 function lxSearch() {
   lxl.replaceChildren();
   lxok.hidden = true;
-  if (!lxdoc) return;
+  if (!lxdoc && !lxdsv) return;
   let res;
-  try { res = lenexFind(lxdoc, lxn.value); } catch (e) { lxs.textContent = 'Die Datei konnte nicht gelesen werden.'; return; }
+  try { res = lxmode === 'dsv' ? dsvFind(lxdsv, lxn.value) : lenexFind(lxdoc, lxn.value); }
+  catch (e) { lxs.textContent = 'Die Datei konnte nicht gelesen werden.'; return; }
   lxres = res.found;
   lxmeet = res.meet;
-  const info = res.meet + (res.bahn ? ' (' + res.bahn + '): ' : ': ') + res.athletes + ' Aktive, ' + res.indiv + ' Einzel- und ' + res.relays + ' Staffelergebnisse.';
-  if (!res.bahn) { lxs.textContent = info + ' Diese Bahnlänge wird nicht unterstützt.'; return; }
+  const info = (res.meet || 'Protokoll') + (res.bahn ? ' (' + res.bahn + '): ' : ': ') + res.athletes + ' Aktive, ' + res.indiv + ' Einzel- und ' + res.relays + ' Staffelergebnisse.';
+  if (!res.bahn && !lxres.length && lxn.value.trim()) { lxs.textContent = info + ' Keine Ergebnisse oder unbekannte Bahnlänge.'; return; }
   if (!lxn.value.trim()) { lxs.textContent = info + ' Trage oben deinen Namen ein.'; return; }
   if (!lxres.length) { lxs.textContent = info + ' Kein Start von dir gefunden. Prüfe die Schreibweise deines Namens.'; return; }
   lxs.textContent = info + (res.skipped ? ' ' + res.skipped + ' Staffelstarts mit fliegendem Start werden nicht übernommen.' : '');
@@ -971,9 +1088,10 @@ $('#lx').onclick = () => {
   md.close();
   $('#lxwl').hidden = true;
   lxdoc = null;
+  lxdsv = '';
   lxl.replaceChildren();
   lxok.hidden = true;
-  lxs.textContent = 'Wähle eine Ergebnisdatei (.lxf oder .lef) vom Wettkampf.';
+  lxs.textContent = 'Wähle eine Ergebnisdatei (.lxf, .lef oder .dsv / DSV7 / DSV8) vom Wettkampf.';
   lxd.showModal();
 };
 $('#lxc').onclick = () => lxd.close();
@@ -982,8 +1100,32 @@ $('#lxf').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
   lxs.textContent = 'Datei wird gelesen …';
-  try { lxdoc = lenexDoc(await unzipLef(await f.arrayBuffer())); $('#lxw').value = lxdoc.querySelector('MEET').getAttribute('name') || ''; $('#lxwl').hidden = false; lxSearch(); }
-  catch (x) { lxdoc = null; lxs.textContent = 'Die Datei konnte nicht gelesen werden. Es muss eine Lenex-Datei (.lxf oder .lef) sein.'; }
+  try {
+    const buf = await f.arrayBuffer();
+    const u = new Uint8Array(buf);
+    const isZip = u[0] === 0x50 && u[1] === 0x4b;
+    const rawText = isZip ? '' : decodeDsv(buf);
+    if (!isZip && isDsvText(rawText)) {
+      lxmode = 'dsv';
+      lxdoc = null;
+      lxdsv = rawText;
+      const info = dsvFind(lxdsv, '');
+      $('#lxw').value = info.meet || f.name.replace(/\.[^.]+$/, '');
+      $('#lxwl').hidden = false;
+      lxSearch();
+    } else {
+      lxmode = 'lenex';
+      lxdsv = '';
+      lxdoc = lenexDoc(await unzipLef(buf));
+      $('#lxw').value = lxdoc.querySelector('MEET').getAttribute('name') || '';
+      $('#lxwl').hidden = false;
+      lxSearch();
+    }
+  } catch (x) {
+    lxdoc = null;
+    lxdsv = '';
+    lxs.textContent = 'Die Datei konnte nicht gelesen werden. Unterstützt werden Lenex (.lxf, .lef) und DSV7/DSV8 (.dsv).';
+  }
   e.target.value = '';
 };
 lxok.onclick = () => {
