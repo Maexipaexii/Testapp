@@ -914,34 +914,192 @@ function lenexFind(doc, query) {
 
 /* DSV7/DSV8-START */
 const DSV_STROKE = {
-  '10': 'FREE', '1': 'FREE',
-  '20': 'BREAST', '2': 'BREAST',
-  '30': 'BACK', '3': 'BACK',
-  '40': 'FLY', '4': 'FLY',
-  '50': 'MEDLEY', '5': 'MEDLEY', '60': 'MEDLEY', '6': 'MEDLEY'
+  'F': 'FREE', 'FR': 'FREE', 'FREISTIL': 'FREE', '10': 'FREE', '1': 'FREE',
+  'B': 'BREAST', 'BR': 'BREAST', 'BRUST': 'BREAST', '20': 'BREAST', '2': 'BREAST',
+  'R': 'BACK', 'RU': 'BACK', 'RUECKEN': 'BACK', 'RÜCKEN': 'BACK', '30': 'BACK', '3': 'BACK',
+  'S': 'FLY', 'SC': 'FLY', 'SCHMETTERLING': 'FLY', '40': 'FLY', '4': 'FLY',
+  'L': 'MEDLEY', 'LA': 'MEDLEY', 'LAGEN': 'MEDLEY', '50': 'MEDLEY', '5': 'MEDLEY', '60': 'MEDLEY', '6': 'MEDLEY'
 };
 const dsvDate = s => {
   const m = (s || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
   return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
 };
+const dsvBahn = s => {
+  const b = (s || '').trim().toUpperCase();
+  if (!b) return null;
+  if (b === '50' || b === '50M' || b === 'L' || b === 'LCM' || b === 'LANGB' || b === 'LANGB.' || b === 'LANGBAHN') return 'Langbahn';
+  if (b === '25' || b === '25M' || b === 'K' || b === 'SCM' || b === 'KURZB' || b === 'KURZB.' || b === 'KURZBAHN') return 'Kurzbahn';
+  return null;
+};
+const dsvRound = s => {
+  const r = (s || '').trim().toUpperCase();
+  if (!r) return '';
+  if (r === 'V' || r.startsWith('VOR')) return 'V';
+  if (r === 'F' || r === 'A' || r === 'B' || r === 'C' || r === 'D' || r.startsWith('FIN')) return 'F';
+  return '';
+};
 const dsvTime = s => {
   const t = (s || '').trim();
-  if (!t || /^(NT|DSQ|DNS|AB|NP|EX|RR)$/i.test(t)) return null;
+  if (!t || /^(00:00:00[,.]00|0:00:00[,.]00|00:00[,.]00|0[,.]00|NT|DS|DSQ|NA|DNS|AB|NP|EX|RR)$/i.test(t)) return null;
   const parts = t.split(':').map(x => parseFloat(x.replace(',', '.')));
   if (parts.some(Number.isNaN)) return null;
-  return Math.round(parts.reduce((a, x) => a * 60 + x, 0) * 100) / 100;
+  const sec = Math.round(parts.reduce((a, x) => a * 60 + x, 0) * 100) / 100;
+  return sec > 0 ? sec : null;
 };
 function decodeDsv(buf) {
   const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buf);
   if (!utf8.includes('\uFFFD')) return utf8;
   try { return new TextDecoder('windows-1252').decode(buf); } catch (e) { return utf8; }
 }
+function stripDsvComments(txt) {
+  return txt.replace(/\(\*[\s\S]*?\*\)/g, '');
+}
 function isDsvText(txt) {
-  return /^(?:DSV|C;|F;|P;|E;|R;)/m.test(txt);
+  const clean = stripDsvComments(txt).trim();
+  return /^(?:FORMAT:|VERANSTALTUNG:|ABSCHNITT:|WETTKAMPF:|PNERGEBNIS:|STERGEBNIS:|DSV|C;|F;|P;|E;|R;)/m.test(clean);
 }
 function dsvFind(txt, query) {
-  const lines = txt.replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+  const clean = stripDsvComments(txt);
+  const lines = clean.replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
   const q = nrm(query).split(/[\s,]+/).filter(Boolean);
+
+  // Neues DSV7 / DSV8 Standardformat (FORMAT:Wettkampfergebnisliste;7/8; ...)
+  if (lines.some(l => /^(?:FORMAT|VERANSTALTUNG|ABSCHNITT|WETTKAMPF|PNERGEBNIS|STERGEBNIS):/i.test(l))) {
+    let meet = '', defaultBahn = null;
+    const sections = {};
+    const events = {};
+    const seenAthletes = new Set();
+    const found = [];
+    let indiv = 0, relays = 0, skipped = 0;
+    let lastItem = null, lastKind = null;
+
+    for (const line of lines) {
+      const ci = line.indexOf(':');
+      if (ci < 0) continue;
+      const tag = line.slice(0, ci).trim().toUpperCase();
+      const rest = line.slice(ci + 1);
+      const f = rest.split(';').map(x => x.trim());
+
+      if (tag === 'VERANSTALTUNG') {
+        meet = f[0] || meet;
+        defaultBahn = dsvBahn(f[2]) || defaultBahn;
+      } else if (tag === 'ABSCHNITT') {
+        const nr = f[0];
+        const d = dsvDate(f[1]);
+        const b = dsvBahn(f[4]) || defaultBahn;
+        if (nr) sections[nr] = { d, bahn: b };
+        if (!defaultBahn && b) defaultBahn = b;
+      } else if (tag === 'WETTKAMPF') {
+        // WETTKAMPF:WkNr;Art(V/F/E/...);AbschnittNr;AnzahlStarter;Einzelstrecke;Technik;...
+        const wk = f[0];
+        const rd = dsvRound(f[1]);
+        const sec = sections[f[2]] || {};
+        const dist = parseInt(f[4], 10) || 0;
+        const stRaw = (f[5] || '').toUpperCase();
+        const stroke = DSV_STROKE[stRaw] || DSV_STROKE[stRaw.slice(0, 1)] || null;
+        if (wk) {
+          events[wk] = {
+            d: sec.d || '',
+            bahn: sec.bahn || defaultBahn,
+            dist,
+            stroke,
+            rd
+          };
+        }
+      } else if (tag === 'PNERGEBNIS') {
+        // PNERGEBNIS:WkNr;Art;Platz;Grund(NA/DS/...);Name;DSV-ID;M/W;Jg;AK;Verein;VereinsNr;Endzeit;...
+        indiv++;
+        lastItem = null;
+        lastKind = 'PN';
+        const wk = f[0];
+        const ev = events[wk];
+        const rd = dsvRound(f[1]) || (ev ? ev.rd : '');
+        const status = (f[3] || '').toUpperCase();
+        const rawName = f[4] || '';
+        const who = rawName.includes(',')
+          ? rawName.split(',').map(x => x.trim()).reverse().filter(Boolean).join(' ')
+          : rawName;
+        const jg = (f[7] || '').slice(0, 4);
+        const club = f[9] || '';
+        if (who) seenAthletes.add(nrm(who) + '|' + jg + '|' + nrm(club));
+
+        if (!ev || !ev.bahn || !ev.stroke || !ev.dist) continue;
+        if (status && /^(NA|DS|DSQ|DNS|AB|NP|EX|RR)$/.test(status)) continue;
+        const e = dsvTime(f[11]);
+        if (e == null) continue;
+
+        const full = nrm(`${who} ${club}`);
+        if (!q.length || !q.every(t => full.includes(t))) continue;
+
+        const item = {
+          who, jg, club,
+          bahn: ev.bahn, dist: ev.dist, stroke: ev.stroke,
+          d: ev.d, rd, e, cum: [], relay: false
+        };
+        found.push(item);
+        lastItem = item;
+      } else if (tag === 'PNZWISCHENZEIT' && lastKind === 'PN' && lastItem) {
+        // PNZWISCHENZEIT:WkNr;Art;Name;DSV-ID;Distanz;Zwischenzeit;
+        const dist = parseInt(f[4], 10);
+        const t = dsvTime(f[5]);
+        if (dist > 0 && dist < lastItem.dist && t != null) {
+          lastItem.cum.push([dist, t]);
+        }
+      } else if (tag === 'STERGEBNIS') {
+        relays++;
+        lastItem = null;
+        lastKind = 'ST';
+        const wk = f[0];
+        const ev = events[wk];
+        const rd = dsvRound(f[1]) || (ev ? ev.rd : '');
+        const status = (f[3] || '').toUpperCase();
+        const club = f[5] || f[4] || '';
+        if (ev && ev.bahn && ev.stroke && ev.dist && (!status || !/^(NA|DS|DSQ|DNS|AB|NP|EX|RR)$/.test(status))) {
+          lastItem = { wk, ev, rd, club, cum: [] };
+        }
+      } else if (tag === 'STZWISCHENZEIT' && lastKind === 'ST' && lastItem) {
+        const dist = parseInt(f[3], 10) || parseInt(f[2], 10);
+        const t = dsvTime(f[4]) || dsvTime(f[3]);
+        if (dist > 0 && t != null) lastItem.cum.push([dist, t]);
+      } else if (tag === 'STAFFELPERSON' && lastKind === 'ST' && lastItem) {
+        // STAFFELPERSON:WkNr;Art;StaffelNr;Startposition;Name;DSV-ID;M/W;Jg;...
+        const pos = (f[3] || '').trim();
+        const rawName = f[4] || '';
+        const who = rawName.includes(',')
+          ? rawName.split(',').map(x => x.trim()).reverse().filter(Boolean).join(' ')
+          : rawName;
+        const jg = (f[7] || '').slice(0, 4);
+        if (who) seenAthletes.add(nrm(who) + '|' + jg + '|' + nrm(lastItem.club));
+        const full = nrm(`${who} ${lastItem.club}`);
+        if (q.length && q.every(t => full.includes(t))) {
+          if (pos !== '1') {
+            skipped++;
+          } else {
+            const legDist = lastItem.ev.dist;
+            const splitHit = lastItem.cum.find(c => c[0] === legDist);
+            if (splitHit) {
+              found.push({
+                who, jg, club: lastItem.club,
+                bahn: lastItem.ev.bahn, dist: legDist,
+                stroke: lastItem.ev.stroke === 'MEDLEY' ? 'BACK' : lastItem.ev.stroke,
+                d: lastItem.ev.d, rd: lastItem.rd, e: splitHit[1],
+                cum: lastItem.cum.filter(c => c[0] < legDist),
+                relay: true
+              });
+            }
+          }
+        }
+      }
+    }
+
+    found.sort((a, b) => b.d.localeCompare(a.d) || a.dist - b.dist);
+    return {
+      meet, bahn: defaultBahn, found, skipped,
+      athletes: seenAthletes.size, indiv, relays
+    };
+  }
+
+  // Fallback für älteres Semikolon-DSV-Format (C;/F;/P;/E;/R;)
   let meet = '', defaultBahn = null, curDate = '', curBahn = null;
   const events = {};
   const athletes = {};
