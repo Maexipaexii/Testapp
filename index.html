@@ -219,14 +219,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 
 <dialog id="md" aria-labelledby="mh">
   <header><h2 id="mh">Einstellungen</h2><button type="button" id="mc" class="link">Fertig</button></header>
-  <p class="sec">Cloud</p>
-  <button class="save alt" id="cl">Cloud-Konto</button>
+  <p class="sec">Konto</p>
+  <button class="save alt" id="cl">Anmelden oder Konto verwalten</button>
   <p class="hint" id="cls"></p>
-  <p class="sec">Profile</p>
-  <div id="pfl" class="themes"></div>
-  <div class="two"><button class="save alt" id="pfn">Neues Profil</button><button class="save alt" id="pfp">Profil bearbeiten</button></div>
-  <button class="link wide" id="pfx" hidden>Dieses Profil löschen</button>
-  <p class="hint">Profile und Passwort gelten nur auf diesem Gerät. Das Passwort sperrt nur die App-Oberfläche, die Daten selbst werden nicht verschlüsselt.</p>
   <p class="sec">Design</p>
   <div id="th" class="themes"></div>
   <p class="sec">Akzentfarbe</p>
@@ -238,7 +233,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <p class="sec">Werkzeuge</p>
   <div class="two"><button class="save alt" id="tp">Rennplan</button><button class="save alt" id="tc">Umrechner</button></div>
   <p class="sec">Protokoll importieren</p>
-  <p class="hint">Liest Ergebnisdateien im Lenex-Format (.lxf oder .lef) ein und sucht darin deinen Namen.</p>
+  <p class="hint">Liest Ergebnisdateien (Lenex: .lxf, .lef; DSV: .dsv7, .dsv8, .dsv8z) ein und sucht darin deinen Namen.</p>
   <button class="save alt" id="lx">Protokoll importieren</button>
   <p class="sec">Backup</p>
   <p class="hint">Speichere deine eigenen Zeiten, Ziele, Strecken und dein Design als Datei, zum Beispiel in iCloud Drive. Beim Laden werden die Daten auf diesem Gerät ersetzt.</p>
@@ -248,17 +243,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <input type="file" id="imp" accept="application/json,.json" hidden>
 </dialog>
 
-<div id="lock" class="lock" hidden><div class="lw">
-  <h2 id="lkn"></h2>
-  <p class="hint">Dieses Profil ist mit einem Passwort geschützt.</p>
-  <label>Passwort<input id="lkp" type="password" autocomplete="off"></label>
-  <p id="lke" class="err" role="alert"></p>
-  <button class="save" id="lko">Entsperren</button>
-  <div id="lks"></div>
-</div></div>
-
 <dialog id="cld" aria-labelledby="cldh">
-  <header><h2 id="cldh">Cloud-Konto</h2><button type="button" id="cldc" class="link">Schließen</button></header>
+  <header><h2 id="cldh">Konto</h2><button type="button" id="cldc" class="link">Schließen</button></header>
   <div id="cin">
     <p class="hint">Mit einem Konto werden deine Zeiten in der Cloud gespeichert und sind auf allen deinen Geräten verfügbar. Die App funktioniert auch ohne Anmeldung und offline.</p>
     <label>E-Mail<input id="ce" type="email" inputmode="email" autocomplete="off" autocapitalize="none"></label>
@@ -267,6 +253,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <p id="cer" class="err" role="alert"></p>
     <button class="save" id="cli">Anmelden</button>
     <button class="save alt" id="cre">Registrieren</button>
+    <button type="button" class="link wide" id="cgu">Ohne Konto fortfahren</button>
   </div>
   <div id="cout" hidden>
     <p class="sec" id="cwho"></p>
@@ -274,17 +261,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <button class="save" id="csy">Jetzt synchronisieren</button>
     <button class="save alt" id="clo">Abmelden</button>
   </div>
-</dialog>
-
-<dialog id="pfd" aria-labelledby="pfh">
-<form id="pff" novalidate>
-  <header><h2 id="pfh">Neues Profil</h2><button type="button" id="pfc" class="link">Abbrechen</button></header>
-  <label>Name<input id="pfname" maxlength="30" autocomplete="off"></label>
-  <label>Passwort (optional, mindestens 4 Zeichen)<input id="pfpw" type="password" autocomplete="off"></label>
-  <p id="pfe" class="err" role="alert"></p>
-  <button class="save" type="submit">Speichern</button>
-  <button type="button" id="pfrm" class="link wide" hidden>Passwort entfernen</button>
-</form>
 </dialog>
 
 <dialog id="cd" aria-labelledby="ch">
@@ -308,13 +284,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 const BASE0 = [{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4","zweite 100m"],"rows":[{"d":"2026-04-26","w":"DM Vorlauf","e":139.89,"v":[31.44,36.07,67.51,35.87,103.38,36.51,72.38]},{"d":"2026-06-12","w":"DJM Finale","e":138.36,"v":[31.22,35.03,66.25,36.04,102.29,36.07,72.11]},{"d":"2026-06-12","w":"DJM Vorlauf","e":140.29,"v":[31.56,35.92,67.48,36.21,103.69,36.6,72.81]},{"d":"2026-02-28","w":"S&F Vorlauf","e":141.11,"v":[32.32,36.11,68.43,36.39,104.82,36.29,72.68]},{"d":"2025-05-04","w":"DM Vorlauf","e":141.74,"v":[31.99,35.98,67.97,36.4,104.37,37.37,73.77]},{"d":"2025-05-04","w":"DM Finale","e":140.82,"v":[31.36,35.75,67.11,36.56,103.67,37.15,73.71]},{"d":"2025-06-15","w":"DJM Vorlauf","e":140.96,"v":[31.55,35.72,67.27,36.6,103.87,37.09,73.69]},{"d":"2026-02-28","w":"S&F Finale","e":140.58,"v":[31.6,35.74,67.34,36.66,104.0,36.58,73.24]},{"d":"2026-01-31","w":"LUX Vorlauf","e":140.72,"v":[31.32,35.65,66.97,36.84,103.81,36.91,73.75]},{"d":"2026-05-16","w":"NRW Jahrgang","e":141.79,"v":[31.35,36.09,67.44,36.87,104.31,37.48,74.35]},{"d":"2026-01-31","w":"LUX Finale","e":141.62,"v":[31.84,35.92,67.76,36.88,104.64,36.98,73.86]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":143.47,"v":[32.55,36.6,69.15,37.09,106.24,37.23,74.32]},{"d":"2025-06-15","w":"DJM Finale","e":141.52,"v":[31.35,35.66,67.01,37.12,104.13,37.39,74.51]},{"d":"2025-03-15","w":"S&F Finale","e":143.6,"v":[32.88,36.34,69.22,37.54,106.76,36.84,74.38]},{"d":"2026-03-21","w":"NRW Offen Finale","e":145.22,"v":[32.73,37.05,69.78,37.54,107.32,37.9,75.44]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":146.86,"v":[33.15,37.15,70.3,38.22,108.52,38.34,76.56]},{"d":"2025-03-15","w":"S&F Vorlauf","e":146.31,"v":[33.95,37.07,71.02,38.48,109.5,36.81,75.29]},{"d":"2025-04-05","w":"NRW Offen Finale","e":147.29,"v":[33.31,37.11,70.42,38.63,109.05,38.24,76.87]},{"d":"2025-05-24","w":"NRW Jahrgang","e":144.74,"v":[null,null,69.34,null,null,null,75.4]}],"bahn":"Langbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2026-04-24","w":"DM Vorlauf","e":64.36,"v":[30.32,34.04]},{"d":"2026-05-17","w":"NRW Jahrgang","e":64.55,"v":[30.54,34.01]},{"d":"2026-06-11","w":"DJM Finale","e":64.9,"v":[30.38,34.52]},{"d":"2026-06-11","w":"DJM Vorlauf","e":65.43,"v":[30.92,34.51]},{"d":"2026-03-01","w":"S&F Finale","e":65.69,"v":[31.32,34.37]},{"d":"2026-01-31","w":"LUX Vorlauf","e":66.0,"v":[31.0,35.0]},{"d":"2026-03-01","w":"S&F Vorlauf","e":66.02,"v":[31.27,34.75]},{"d":"2025-06-13","w":"DJM Vorlauf","e":66.55,"v":[31.2,35.35]},{"d":"2026-03-22","w":"NRW Offen Finale","e":67.18,"v":[32.1,35.08]},{"d":"2025-03-15","w":"S&F Finale","e":67.26,"v":[31.58,35.68]},{"d":"2025-07-05","w":"Heidelberg Finale","e":67.26,"v":[31.69,35.57]},{"d":"2026-03-22","w":"NRW Offen Vorlauf","e":67.32,"v":[31.86,35.46]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":67.61,"v":[32.02,35.59]},{"d":"2025-03-15","w":"S&F Vorlauf","e":67.84,"v":[32.16,35.68]},{"d":"2025-04-05","w":"NRW Offen Finale","e":67.88,"v":[31.91,35.97]},{"d":"2025-05-24","w":"NRW Jahrgang","e":68.01,"v":[32.24,35.77]},{"d":"2025-03-22","w":"Stadtmeisterschaften","e":68.22,"v":[32.54,35.68]},{"d":"2025-03-29","w":"Bezirk","e":68.58,"v":[32.45,36.13]},{"d":"2025-07-05","w":"Heidelberg Vorlauf","e":69.24,"v":[32.25,36.99]}],"bahn":"Langbahn"},{"title":"200m Lagen","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2026-06-10","w":"DJM Vorlauf","e":128.95,"v":[27.57,34.19,61.76,36.43,98.19,30.76]},{"d":"2026-04-25","w":"DM Vorlauf","e":129.0,"v":[27.47,34.69,62.16,35.85,98.01,30.99]},{"d":"2026-06-10","w":"DJM Finale","e":129.51,"v":[27.34,34.28,61.62,36.77,98.39,31.12]},{"d":"2026-03-01","w":"S&F Finale","e":130.33,"v":[28.08,35.07,63.15,35.66,98.81,31.52]},{"d":"2026-05-16","w":"NRW Jahrgang","e":130.96,"v":[27.71,35.7,63.41,36.51,99.92,31.04]},{"d":"2026-03-01","w":"S&F Vorlauf","e":132.02,"v":[28.07,35.21,63.28,37.32,100.6,31.42]},{"d":"2025-05-03","w":"DM Vorlauf","e":132.99,"v":[28.22,35.53,63.75,36.59,100.34,32.65]},{"d":"2026-02-01","w":"LUX Vorlauf","e":133.16,"v":[28.5,35.72,64.22,37.09,101.31,31.85]},{"d":"2026-03-21","w":"NRW Offen Finale","e":133.48,"v":[28.38,36.11,64.49,36.63,101.12,32.36]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":133.67,"v":[28.3,null,null,null,null,null]},{"d":"2025-03-29","w":"Bezirk","e":134.25,"v":[29.24,36.49,65.73,37.27,103.0,31.25]},{"d":"2025-06-12","w":"DJM Vorlauf","e":134.66,"v":[28.51,36.81,65.32,37.07,102.39,32.27]},{"d":"2025-05-24","w":"NRW Jahrgang","e":136.01,"v":[28.68,36.88,65.56,37.52,103.08,32.93]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":137.22,"v":[29.21,36.64,65.85,38.31,104.16,33.06]},{"d":"2025-04-05","w":"NRW Offen Finale","e":138.66,"v":[29.37,38.44,67.81,38.4,106.21,32.45]}],"bahn":"Langbahn"},{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2025-11-01","w":"NRW Jahrgang","e":135.66,"v":[30.4,34.78,65.18,35.02,100.2,35.46]},{"d":"2025-11-16","w":"DKM Vorlauf","e":136.11,"v":[30.73,34.28,65.01,35.18,100.19,35.92]},{"d":"2026-01-10","w":"DMS Oberliga","e":138.29,"v":[null,null,66.25,null,null,null]},{"d":"2024-11-01","w":"NRW Jahrgang","e":138.59,"v":[31.5,35.61,67.11,35.92,103.03,35.56]},{"d":"2024-11-17","w":"DKM Vorlauf","e":138.59,"v":[31.17,35.24,66.41,36.33,102.74,35.85]},{"d":"2024-11-30","w":"DMS Bundesliga","e":139.89,"v":[31.58,35.71,67.29,36.66,103.95,35.94]}],"bahn":"Kurzbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2025-11-01","w":"NRW Vorlauf","e":63.67,"v":[29.97,33.7]},{"d":"2025-09-27","w":"Bezirk","e":63.93,"v":[30.18,33.75]},{"d":"2025-11-13","w":"DKM Vorlauf","e":64.02,"v":[30.32,33.7]},{"d":"2025-11-01","w":"NRW Finale","e":64.04,"v":[30.37,33.67]},{"d":"2025-09-20","w":"Stadtmeisterschaften","e":65.71,"v":[31.28,34.43]},{"d":"2026-01-10","w":"DMS Oberliga","e":64.24,"v":[null,null]}],"bahn":"Kurzbahn"}];
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const PK = 'zeiten-profile-v1';
-let profiles = ld(PK, null) || [{ id: 'p1', name: 'Mein Profil', base: true }];
-let activeId = ld('zeiten-aktiv-v1', 'p1');
-if (!profiles.some(p => p.id === activeId)) activeId = profiles[0].id;
-const PROF = profiles.find(p => p.id === activeId);
-const K = k => (PROF.id === 'p1' ? k : k + '@' + PROF.id);
-const BASE = PROF.base ? BASE0 : BASE0.map(s => ({ bahn: s.bahn, title: s.title, cols: s.cols.slice(), rows: [] }));
+const K = k => k;
+const BASE = BASE0.map(s => ({ bahn: s.bahn, title: s.title, cols: s.cols.slice(), rows: [] }));
 let own = ld(K('zeiten-eigene-v1'), []), goals = ld(K('zeiten-ziele-v1'), {}), custom = ld(K('zeiten-strecken-v1'), []), deleted = ld(K('zeiten-geloescht-v1'), []);
 let DATA = BASE.concat(custom);
 const norm = r => {
@@ -324,7 +295,7 @@ const norm = r => {
   if (m) { const n = r.w.replace(m[0], ' ').replace(/\s+/g, ' ').trim(); if (n) r.w = n; }
   return r;
 };
-BASE.forEach(s => s.rows.forEach(norm));
+BASE0.forEach(s => s.rows.forEach(norm));
 own.forEach(norm);
 custom.forEach(s => s.rows.forEach(norm));
 const rk = r => r.rd === 'V' ? 0 : r.rd === 'F' ? 2 : 1;
@@ -843,10 +814,13 @@ $('#ph').onchange = e => {
 /* LENEX-START */
 const STROKE = { FREE: 'Freistil', BREAST: 'Brust', BACK: 'Rücken', FLY: 'Schmetterling', MEDLEY: 'Lagen' };
 const nrm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const nrm2 = s => (s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+const hayOf = s => nrm(s) + ' ' + nrm2(s);
+const tokHit = (hay, t) => hay.includes(nrm(t)) || hay.includes(nrm2(t));
 const tsec = t => (t ? Math.round(t.split(':').map(Number).reduce((a, x) => a * 60 + x, 0) * 100) / 100 : null);
 async function unzipLef(buf) {
   const u = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder();
-  if (u[0] !== 0x50 || u[1] !== 0x4b) return td.decode(u);
+  if (u[0] !== 0x50 || u[1] !== 0x4b) return decodeText(u);
   let e = u.length - 22;
   while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw new Error('zip');
@@ -856,11 +830,11 @@ async function unzipLef(buf) {
     const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
     const name = td.decode(u.subarray(p + 46, p + 46 + nl));
     p += 46 + nl + xl + cl;
-    if (!/\.(lef|xml)$/i.test(name)) continue;
+    if (/\/$/.test(name)) continue;
     const st = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = u.subarray(st, st + cs);
-    if (method === 0) return td.decode(data);
+    if (method === 0) return decodeText(data);
     const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return td.decode(await new Response(ds).arrayBuffer());
+    return decodeText(new Uint8Array(await new Response(ds).arrayBuffer()));
   }
   throw new Error('zip');
 }
@@ -877,15 +851,15 @@ function lenexFind(doc, query) {
     const st = e.querySelector('SWIMSTYLE');
     ev[e.getAttribute('eventid')] = { d: se.getAttribute('date'), rd: { PRE: 'V', FIN: 'F' }[e.getAttribute('round')] || '', dist: +st.getAttribute('distance'), stroke: st.getAttribute('stroke') };
   }));
-  const q = nrm(query).split(/[\s,]+/).filter(Boolean);
+  const q = (query || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
   const out = { meet: meet.getAttribute('name') || '', bahn, found: [], skipped: 0, athletes: doc.querySelectorAll('ATHLETE').length, indiv: doc.querySelectorAll('ATHLETE RESULT').length, relays: doc.querySelectorAll('RELAY RESULT').length };
   if (!bahn || !q.length) return out;
   const cums = r => [...r.querySelectorAll('SPLIT')].map(s => [+s.getAttribute('distance'), tsec(s.getAttribute('swimtime'))]);
   doc.querySelectorAll('CLUB').forEach(cl => {
     const hit = {};
     cl.querySelectorAll('ATHLETE').forEach(a => {
-      const f = nrm(a.getAttribute('firstname')), l = nrm(a.getAttribute('lastname')), all = f + ' ' + l + ' ' + l + ' ' + f;
-      if (q.every(t => all.includes(t))) hit[a.getAttribute('athleteid')] = a;
+      const all = hayOf(a.getAttribute('firstname') + ' ' + a.getAttribute('lastname'));
+      if (q.every(t => tokHit(all, t))) hit[a.getAttribute('athleteid')] = a;
     });
     const push = (a, x, stroke, e, cm, relay) => out.found.push({
       who: a.getAttribute('firstname') + ' ' + a.getAttribute('lastname'), jg: (a.getAttribute('birthdate') || '').slice(0, 4), club: cl.getAttribute('name'),
@@ -910,6 +884,74 @@ function lenexFind(doc, query) {
   out.found.sort((a, b) => b.d.localeCompare(a.d) || a.dist - b.dist);
   return out;
 }
+const decodeText = u => { try { return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (e) { return new TextDecoder('windows-1252').decode(u); } };
+const TECH = { F: 'FREE', R: 'BACK', B: 'BREAST', S: 'FLY', L: 'MEDLEY' };
+const dsvT = t => { const v = tsec((t || '').replace(',', '.')); return Number.isFinite(v) ? v : null; };
+function dsvFind(text, query) {
+  const rows = [];
+  text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(l => {
+    l = l.trim();
+    const i = l.indexOf(':');
+    if (i < 1 || l.startsWith('(*')) return;
+    rows.push([l.slice(0, i).toUpperCase(), l.slice(i + 1).split(';').map(s => s.trim())]);
+  });
+  const fm = rows.find(r => r[0] === 'FORMAT');
+  if (!fm) throw new Error('format');
+  const lt = fm[1][0].toLowerCase();
+  if (lt !== 'wettkampfergebnisliste' && lt !== 'vereinsergebnisliste') throw new Error('liste');
+  const ve = rows.find(r => r[0] === 'VERANSTALTUNG') || ['', []], len = ve[1][2];
+  const bahn = len === '25' ? 'Kurzbahn' : len === '50' ? 'Langbahn' : null;
+  const q = (query || '').toLowerCase().split(/[\s,]+/).filter(Boolean), go = !!bahn && q.length > 0;
+  const hit = nm => { const n = hayOf(nm); return q.every(t => tokHit(n, t)); };
+  const out = { meet: ve[1][0] || '', bahn, found: [], skipped: 0, athletes: 0, indiv: 0, relays: 0 };
+  const sec = {}, ev = {}, spl = {}, stz = {}, swim = {}, people = {}, seen = {}, rel = {}, ids = {};
+  const push = (o, k, v) => { (o[k] = o[k] || []).push(v); };
+  rows.forEach(([k, a]) => {
+    if (k === 'ABSCHNITT') { const m = (a[1] || '').match(/^(\d\d)\.(\d\d)\.(\d{4})$/); if (m) sec[a[0]] = m[3] + '-' + m[2] + '-' + m[1]; }
+    else if (k === 'WETTKAMPF') ev[a[0] + '|' + a[1]] = { rd: { V: 'V', F: 'F' }[a[1]] || '', abs: a[2], n: +a[3] || 1, dist: +a[4], stroke: TECH[a[5]], gl: a[6] === 'GL' };
+    else if (k === 'PNZWISCHENZEIT') push(spl, a[0] + '|' + a[1] + '|' + a[2], [+a[3], dsvT(a[4])]);
+    else if (k === 'STZWISCHENZEIT') push(stz, a[0] + '|' + a[1] + '|' + a[2], [a[3], +a[4], dsvT(a[5])]);
+    else if (k === 'STAFFELPERSON') push(swim, a[0] + '|' + a[1] + '|' + a[2], { who: a[3], id: a[4], sn: a[5], jg: a[7] });
+  });
+  const name = w => w.replace(/^(.*?),\s*(.*)$/, '$2 $1');
+  let club = '';
+  rows.forEach(([k, a]) => {
+    if (k === 'VEREIN') club = a[0];
+    else if (k === 'PERSON') people[a[2]] = { who: a[0], jg: a[4], club };
+    else if (k === 'PNERGEBNIS' || k === 'PERSONENERGEBNIS') {
+      const pe = k === 'PNERGEBNIS', vid = pe ? a[7] : a[0], wk = pe ? a[0] : a[1], art = pe ? a[1] : a[2], key = vid + '|' + wk + '|' + art;
+      if (seen[key]) return;
+      seen[key] = 1;
+      const p = pe ? { who: a[5], jg: a[9], club: a[11] } : (people[vid] || { who: '', jg: '', club: '' });
+      const grund = pe ? a[4] : a[6], e = dsvT(pe ? a[13] : a[5]), x = ev[wk + '|' + art];
+      out.indiv++;
+      ids['i' + vid] = 1;
+      if (!go || !x || x.n > 1 || !x.gl || !x.stroke || !x.dist || grund || !(e > 0) || !sec[x.abs] || !hit(p.who)) return;
+      out.found.push({ who: name(p.who), jg: p.jg, club: p.club, bahn, dist: x.dist, stroke: x.stroke, d: sec[x.abs], rd: x.rd, e, cum: (spl[key] || []).filter(c => c[0] < x.dist && c[1] != null), relay: false });
+    } else if (k === 'STERGEBNIS' || k === 'STAFFELERGEBNIS') {
+      const se = k === 'STERGEBNIS', sid = se ? a[6] : a[0], wk = se ? a[0] : a[1], art = se ? a[1] : a[2], key = sid + '|' + wk + '|' + art;
+      if (rel[key]) return;
+      rel[key] = { grund: se ? a[4] : a[6], club: se ? a[7] : club };
+      out.relays++;
+    }
+  });
+  Object.keys(rel).forEach(key => {
+    const [, wk, art] = key.split('|'), x = ev[wk + '|' + art], r = rel[key], sw = swim[key] || [];
+    sw.forEach(p => { ids['s' + p.id + p.who] = 1; });
+    if (!go || !x || x.n < 2 || !x.gl || !x.stroke || !x.dist || r.grund || !sec[x.abs]) return;
+    sw.forEach(p => {
+      if (!hit(p.who)) return;
+      if (p.sn !== '1') { out.skipped++; return; }
+      const legs = (stz[key] || []).filter(z => z[0] === '1' && z[2] != null), t = legs.find(z => z[1] === x.dist);
+      if (!t) return;
+      out.found.push({ who: name(p.who), jg: p.jg, club: r.club, bahn, dist: x.dist, stroke: x.stroke === 'MEDLEY' ? 'BACK' : x.stroke, d: sec[x.abs], rd: x.rd, e: t[2], cum: legs.filter(z => z[1] < x.dist).map(z => [z[1], z[2]]), relay: true });
+    });
+  });
+  out.athletes = Object.keys(ids).length;
+  out.found.sort((a, b) => b.d.localeCompare(a.d) || a.dist - b.dist);
+  return out;
+}
+const findIn = (d, q) => (d.kind === 'dsv' ? dsvFind(d.text, q) : lenexFind(d.doc, q));
 /* LENEX-END */
 
 const lxd = $('#lxd'), lxn = $('#lxn'), lxs = $('#lxs'), lxl = $('#lxl'), lxok = $('#lxok');
@@ -922,7 +964,7 @@ function lxSearch() {
   lxok.hidden = true;
   if (!lxdoc) return;
   let res;
-  try { res = lenexFind(lxdoc, lxn.value); } catch (e) { lxs.textContent = 'Die Datei konnte nicht gelesen werden.'; return; }
+  try { res = findIn(lxdoc, lxn.value); } catch (e) { lxs.textContent = 'Die Datei konnte nicht gelesen werden.'; return; }
   lxres = res.found;
   lxmeet = res.meet;
   const info = res.meet + (res.bahn ? ' (' + res.bahn + '): ' : ': ') + res.athletes + ' Aktive, ' + res.indiv + ' Einzel- und ' + res.relays + ' Staffelergebnisse.';
@@ -973,7 +1015,7 @@ $('#lx').onclick = () => {
   lxdoc = null;
   lxl.replaceChildren();
   lxok.hidden = true;
-  lxs.textContent = 'Wähle eine Ergebnisdatei (.lxf oder .lef) vom Wettkampf.';
+  lxs.textContent = 'Wähle eine Ergebnisdatei vom Wettkampf (Lenex oder DSV).';
   lxd.showModal();
 };
 $('#lxc').onclick = () => lxd.close();
@@ -982,8 +1024,8 @@ $('#lxf').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
   lxs.textContent = 'Datei wird gelesen …';
-  try { lxdoc = lenexDoc(await unzipLef(await f.arrayBuffer())); $('#lxw').value = lxdoc.querySelector('MEET').getAttribute('name') || ''; $('#lxwl').hidden = false; lxSearch(); }
-  catch (x) { lxdoc = null; lxs.textContent = 'Die Datei konnte nicht gelesen werden. Es muss eine Lenex-Datei (.lxf oder .lef) sein.'; }
+  try { const txt = await unzipLef(await f.arrayBuffer()); lxdoc = /^\s*</.test(txt) ? { kind: 'lenex', doc: lenexDoc(txt) } : { kind: 'dsv', text: txt }; $('#lxw').value = findIn(lxdoc, '').meet; $('#lxwl').hidden = false; lxSearch(); }
+  catch (x) { lxdoc = null; lxs.textContent = x.message === 'liste' ? 'Diese Datei enthält keine Ergebnisse, sondern nur Meldungen oder die Ausschreibung.' : 'Die Datei konnte nicht gelesen werden. Es muss eine Ergebnisdatei im Format Lenex (.lxf, .lef) oder DSV (.dsv7, .dsv8, .dsv8z) sein.'; }
   e.target.value = '';
 };
 lxok.onclick = () => {
@@ -1192,96 +1234,22 @@ $('#tp').onclick = () => openCalc('plan');
 $('#tc').onclick = () => openCalc('conv');
 $('#cc').onclick = () => cd.close();
 
-/* Profile */
-const sha = async (salt, pin) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)))].map(x => x.toString(16).padStart(2, '0')).join('');
-const saveProfiles = () => sv(PK, profiles);
-const switchTo = id => { sv('zeiten-aktiv-v1', id); location.reload(); };
-const okKey = id => 'zeiten-ok-' + id;
-function buildProfiles() {
-  const l = $('#pfl');
-  l.replaceChildren();
-  profiles.forEach(p => {
-    const b = el('button', '', p.name);
-    if (p.hash) b.append(el('small', '', 'gesperrt'));
-    b.setAttribute('aria-pressed', p.id === activeId);
-    b.onclick = () => { if (p.id !== activeId) switchTo(p.id); };
-    l.append(b);
-  });
-  $('#pfx').hidden = PROF.id === 'p1';
+/* Startdaten: Excel-Zeiten einmalig als normale Einträge übernehmen */
+function migrate() {
+  if (ld(K('zeiten-start-v1'), false)) return;
+  const have = new Set(own.map(o => o.id).concat(deleted));
+  BASE0.forEach((s, si) => s.rows.forEach((r, i) => {
+    const id = 'x' + si + '_' + i;
+    if (!have.has(id)) own.push({ id, b: s.bahn, s: s.title, d: r.d, w: r.w, rd: r.rd, e: r.e, v: r.v, u: 0 });
+  }));
+  sv(K('zeiten-start-v1'), true);
+  store();
 }
-let pfEdit = false;
-function openPf(edit) {
-  pfEdit = edit;
-  $('#pfh').textContent = edit ? 'Profil bearbeiten' : 'Neues Profil';
-  $('#pfname').value = edit ? PROF.name : '';
-  $('#pfpw').value = '';
-  $('#pfe').textContent = '';
-  $('#pfrm').hidden = !(edit && PROF.hash);
-  md.close();
-  $('#pfd').showModal();
-}
-$('#pfn').onclick = () => openPf(false);
-$('#pfp').onclick = () => openPf(true);
-$('#pfc').onclick = () => $('#pfd').close();
-$('#pff').onsubmit = async e => {
-  e.preventDefault();
-  const name = $('#pfname').value.trim().replace(/\s+/g, ' '), pw = $('#pfpw').value, er = $('#pfe');
-  if (!name) { er.textContent = 'Bitte einen Namen eintragen.'; return; }
-  if (pw && pw.length < 4) { er.textContent = 'Das Passwort braucht mindestens 4 Zeichen.'; return; }
-  const p = pfEdit ? PROF : { id: 'p' + Date.now().toString(36), name, base: false };
-  p.name = name;
-  if (pw) { p.salt = Math.random().toString(36).slice(2); p.hash = await sha(p.salt, pw); }
-  if (!pfEdit) profiles.push(p);
-  saveProfiles();
-  if (!pfEdit) { try { sessionStorage.setItem(okKey(p.id), '1'); } catch (x) {} switchTo(p.id); return; }
-  buildProfiles();
-  $('#pfd').close();
-};
-$('#pfrm').onclick = () => { delete PROF.salt; delete PROF.hash; saveProfiles(); buildProfiles(); $('#pfd').close(); };
-{
-  const x = $('#pfx');
-  let armed = false;
-  x.onclick = () => {
-    if (!armed) {
-      armed = true;
-      x.textContent = 'Wirklich löschen? Alle Zeiten dieses Profils gehen verloren.';
-      setTimeout(() => { armed = false; x.textContent = 'Dieses Profil löschen'; }, 4000);
-      return;
-    }
-    ['eigene', 'ziele', 'strecken', 'design', 'foto', 'name'].forEach(k => { try { localStorage.removeItem('zeiten-' + k + '-v1@' + PROF.id); } catch (e) {} });
-    profiles = profiles.filter(p => p.id !== PROF.id);
-    saveProfiles();
-    switchTo('p1');
-  };
-}
-const lock = $('#lock');
-let unlocked = false;
-try { unlocked = sessionStorage.getItem(okKey(PROF.id)) === '1'; } catch (e) {}
-if (PROF.hash && !unlocked) {
-  lock.hidden = false;
-  document.body.classList.add('locked');
-  $('#lkn').textContent = PROF.name;
-}
-$('#lko').onclick = async () => {
-  if (await sha(PROF.salt, $('#lkp').value) === PROF.hash) {
-    try { sessionStorage.setItem(okKey(PROF.id), '1'); } catch (e) {}
-    lock.hidden = true;
-    document.body.classList.remove('locked');
-    $('#lkp').value = '';
-    $('#lke').textContent = '';
-  } else $('#lke').textContent = 'Falsches Passwort.';
-};
-$('#lkp').onkeydown = e => { if (e.key === 'Enter') $('#lko').click(); };
-profiles.filter(p => p.id !== PROF.id).forEach(p => {
-  const b = el('button', 'link wide', 'Zu „' + p.name + '“ wechseln');
-  b.onclick = () => switchTo(p.id);
-  $('#lks').append(b);
-});
 
 /* Cloud (Supabase) */
 const SB = { url: 'https://tqeonygnyyirpjlqlptv.supabase.co', key: 'sb_publishable_Z6vUMZZqYq1v4fhx8MIy4A_AX-qHiAE' };
 let sess = ld(K('zeiten-cloud-v1'), null), syncTs = ld(K('zeiten-synczeit-v1'), ''), dirty = ld(K('zeiten-dirty-v1'), false), lastUid = ld(K('zeiten-uid-v1'), '');
-let syncing = false, cstat = '', cT, rev = 0;
+let syncing = false, cstat = '', cT, rev = 0, guest = ld(K('zeiten-gast-v1'), false);
 const hdr = t => Object.assign({ apikey: SB.key, 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {});
 const msgOf = (j, st) => {
   const m = String((j && (j.msg || j.message || j.error_description || j.error)) || ''), c = String((j && (j.error_code || j.code)) || ''), a = m + ' ' + c;
@@ -1425,12 +1393,15 @@ async function cAuth(kind) {
 function cloudInit() {
   $('#cl').onclick = () => { md.close(); $('#cer').textContent = ''; cloudView(); $('#cld').showModal(); };
   $('#cldc').onclick = () => $('#cld').close();
+  $('#cgu').onclick = () => { guest = true; sv(K('zeiten-gast-v1'), true); $('#cld').close(); };
   $('#cli').onclick = () => cAuth('in');
   $('#cre').onclick = () => cAuth('up');
   $('#csy').onclick = () => syncNow();
   $('#clo').onclick = async () => {
     const t = sess && sess.at;
     sess = null;
+    guest = true;
+    sv(K('zeiten-gast-v1'), true);
     sv(K('zeiten-cloud-v1'), null);
     cstat = '';
     cloudView();
@@ -1441,11 +1412,12 @@ function cloudInit() {
   addEventListener('online', () => syncNow());
   cloudView();
   syncNow();
+  if (!sess && !guest) $('#cld').showModal();
 }
 
 applyDesign();
 buildDesign();
-buildProfiles();
+migrate();
 cloudInit();
 render();
 if ('serviceWorker' in navigator) {
