@@ -169,6 +169,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;height:46
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 #ft{grid-template-columns:repeat(2,minmax(0,1fr))}
 .themes,.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trow{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;border-bottom:1px solid var(--hair)}
+#tabs{flex:1;min-width:0;margin-bottom:0;border-bottom:0;gap:18px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+.mbtn{flex:none;margin:1px 0 8px;padding:5px 11px;border-radius:999px;border:1px solid var(--hair);background:var(--surf);font-size:13px;font-weight:600;color:var(--ink)}
+.mbtn[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.welcome h2{margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -177,7 +182,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <div class="pill" id="bahn" role="group" aria-label="Bahn"><button data-b="Langbahn">Langbahn</button><button data-b="Kurzbahn">Kurzbahn</button></div>
     <button class="round" id="menu" aria-label="Einstellungen">⋯</button>
   </div>
-  <nav id="tabs" role="tablist" aria-label="Strecke"></nav>
+  <div class="trow"><nav id="tabs" role="tablist" aria-label="Strecke"></nav><button id="mbtn" class="mbtn" aria-pressed="false">Wettkämpfe</button></div>
   <section id="hero"></section>
   <div class="flt"><select id="fy" aria-label="Jahr"></select><input id="fq" type="search" placeholder="Wettkampf suchen" autocomplete="off"></div>
   <div class="bar"><span id="count"></span><div class="pill" role="group" aria-label="Sortierung"><button data-m="best">Beste Zeit</button><button data-m="date">Neueste</button></div></div>
@@ -192,7 +197,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <div class="pill" id="fb" role="group" aria-label="Bahn"><button type="button" data-b="Langbahn">Langbahn</button><button type="button" data-b="Kurzbahn">Kurzbahn</button></div>
   <label>Strecke<select id="fs"></select></label>
   <div id="nw" hidden>
-    <label>Name der Strecke<input id="nn" maxlength="30" placeholder="z. B. 50m Brust"></label>
+    <label>Name der Strecke<input id="nn" list="sl" maxlength="30" placeholder="z. B. 100m Brust"></label>
+    <datalist id="sl"><option value="50m Freistil"><option value="100m Freistil"><option value="200m Freistil"><option value="400m Freistil"><option value="800m Freistil"><option value="1500m Freistil"><option value="50m Rücken"><option value="100m Rücken"><option value="200m Rücken"><option value="50m Brust"><option value="100m Brust"><option value="200m Brust"><option value="50m Schmetterling"><option value="100m Schmetterling"><option value="200m Schmetterling"><option value="100m Lagen"><option value="200m Lagen"><option value="400m Lagen"></datalist>
     <label>Anzahl Zwischenzeiten (je 50m, bei 100m sind es 2)<input id="nc" inputmode="numeric" value="2"></label>
   </div>
   <label>Datum<input type="date" id="fd"></label>
@@ -246,19 +252,25 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <dialog id="cld" aria-labelledby="cldh">
   <header><h2 id="cldh">Konto</h2><button type="button" id="cldc" class="link">Schließen</button></header>
   <div id="cin">
-    <p class="hint">Mit einem Konto werden deine Zeiten in der Cloud gespeichert und sind auf allen deinen Geräten verfügbar. Die App funktioniert auch ohne Anmeldung und offline.</p>
-    <label>E-Mail<input id="ce" type="email" inputmode="email" autocomplete="off" autocapitalize="none"></label>
-    <label>Passwort (mindestens 6 Zeichen)<input id="cp" type="password" autocomplete="off"></label>
-    <label>Benutzername (nur bei der Registrierung, optional)<input id="cn" maxlength="30" autocomplete="off"></label>
+    <p class="hint">Mit einem Konto werden deine Zeiten in der Cloud gespeichert und sind auf all deinen Geräten verfügbar. Ein Konto besteht nur aus einem Namen und einem Passwort, das du auch weglassen kannst. Eine E-Mail brauchst du nicht. Ein neues Konto startet leer.</p>
+    <label>Name<input id="cn" maxlength="30" autocomplete="off" autocapitalize="none"></label>
+    <label>Passwort (optional)<input id="cp" type="password" autocomplete="off"></label>
+    <p class="hint">Ohne Passwort kann jeder, der deinen Namen kennt, deine Zeiten sehen und ändern. Ein vergessenes Passwort lässt sich nicht zurücksetzen.</p>
     <p id="cer" class="err" role="alert"></p>
     <button class="save" id="cli">Anmelden</button>
-    <button class="save alt" id="cre">Registrieren</button>
+    <button class="save alt" id="cre">Neues Konto anlegen</button>
     <button type="button" class="link wide" id="cgu">Ohne Konto fortfahren</button>
   </div>
   <div id="cout" hidden>
     <p class="sec" id="cwho"></p>
     <p class="hint" id="cst"></p>
     <button class="save" id="csy">Jetzt synchronisieren</button>
+    <p class="sec">Passwort</p>
+    <p class="hint" id="cnp"></p>
+    <label>Aktuelles Passwort (leer, wenn keins gesetzt ist)<input id="cpo" type="password" autocomplete="off"></label>
+    <label>Neues Passwort (leer = Passwort entfernen)<input id="cpn" type="password" autocomplete="off"></label>
+    <p id="cer2" class="err" role="alert"></p>
+    <button class="save alt" id="cps">Passwort ändern</button>
     <button class="save alt" id="clo">Abmelden</button>
   </div>
 </dialog>
@@ -284,9 +296,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 const BASE0 = [{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4","zweite 100m"],"rows":[{"d":"2026-04-26","w":"DM Vorlauf","e":139.89,"v":[31.44,36.07,67.51,35.87,103.38,36.51,72.38]},{"d":"2026-06-12","w":"DJM Finale","e":138.36,"v":[31.22,35.03,66.25,36.04,102.29,36.07,72.11]},{"d":"2026-06-12","w":"DJM Vorlauf","e":140.29,"v":[31.56,35.92,67.48,36.21,103.69,36.6,72.81]},{"d":"2026-02-28","w":"S&F Vorlauf","e":141.11,"v":[32.32,36.11,68.43,36.39,104.82,36.29,72.68]},{"d":"2025-05-04","w":"DM Vorlauf","e":141.74,"v":[31.99,35.98,67.97,36.4,104.37,37.37,73.77]},{"d":"2025-05-04","w":"DM Finale","e":140.82,"v":[31.36,35.75,67.11,36.56,103.67,37.15,73.71]},{"d":"2025-06-15","w":"DJM Vorlauf","e":140.96,"v":[31.55,35.72,67.27,36.6,103.87,37.09,73.69]},{"d":"2026-02-28","w":"S&F Finale","e":140.58,"v":[31.6,35.74,67.34,36.66,104.0,36.58,73.24]},{"d":"2026-01-31","w":"LUX Vorlauf","e":140.72,"v":[31.32,35.65,66.97,36.84,103.81,36.91,73.75]},{"d":"2026-05-16","w":"NRW Jahrgang","e":141.79,"v":[31.35,36.09,67.44,36.87,104.31,37.48,74.35]},{"d":"2026-01-31","w":"LUX Finale","e":141.62,"v":[31.84,35.92,67.76,36.88,104.64,36.98,73.86]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":143.47,"v":[32.55,36.6,69.15,37.09,106.24,37.23,74.32]},{"d":"2025-06-15","w":"DJM Finale","e":141.52,"v":[31.35,35.66,67.01,37.12,104.13,37.39,74.51]},{"d":"2025-03-15","w":"S&F Finale","e":143.6,"v":[32.88,36.34,69.22,37.54,106.76,36.84,74.38]},{"d":"2026-03-21","w":"NRW Offen Finale","e":145.22,"v":[32.73,37.05,69.78,37.54,107.32,37.9,75.44]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":146.86,"v":[33.15,37.15,70.3,38.22,108.52,38.34,76.56]},{"d":"2025-03-15","w":"S&F Vorlauf","e":146.31,"v":[33.95,37.07,71.02,38.48,109.5,36.81,75.29]},{"d":"2025-04-05","w":"NRW Offen Finale","e":147.29,"v":[33.31,37.11,70.42,38.63,109.05,38.24,76.87]},{"d":"2025-05-24","w":"NRW Jahrgang","e":144.74,"v":[null,null,69.34,null,null,null,75.4]}],"bahn":"Langbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2026-04-24","w":"DM Vorlauf","e":64.36,"v":[30.32,34.04]},{"d":"2026-05-17","w":"NRW Jahrgang","e":64.55,"v":[30.54,34.01]},{"d":"2026-06-11","w":"DJM Finale","e":64.9,"v":[30.38,34.52]},{"d":"2026-06-11","w":"DJM Vorlauf","e":65.43,"v":[30.92,34.51]},{"d":"2026-03-01","w":"S&F Finale","e":65.69,"v":[31.32,34.37]},{"d":"2026-01-31","w":"LUX Vorlauf","e":66.0,"v":[31.0,35.0]},{"d":"2026-03-01","w":"S&F Vorlauf","e":66.02,"v":[31.27,34.75]},{"d":"2025-06-13","w":"DJM Vorlauf","e":66.55,"v":[31.2,35.35]},{"d":"2026-03-22","w":"NRW Offen Finale","e":67.18,"v":[32.1,35.08]},{"d":"2025-03-15","w":"S&F Finale","e":67.26,"v":[31.58,35.68]},{"d":"2025-07-05","w":"Heidelberg Finale","e":67.26,"v":[31.69,35.57]},{"d":"2026-03-22","w":"NRW Offen Vorlauf","e":67.32,"v":[31.86,35.46]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":67.61,"v":[32.02,35.59]},{"d":"2025-03-15","w":"S&F Vorlauf","e":67.84,"v":[32.16,35.68]},{"d":"2025-04-05","w":"NRW Offen Finale","e":67.88,"v":[31.91,35.97]},{"d":"2025-05-24","w":"NRW Jahrgang","e":68.01,"v":[32.24,35.77]},{"d":"2025-03-22","w":"Stadtmeisterschaften","e":68.22,"v":[32.54,35.68]},{"d":"2025-03-29","w":"Bezirk","e":68.58,"v":[32.45,36.13]},{"d":"2025-07-05","w":"Heidelberg Vorlauf","e":69.24,"v":[32.25,36.99]}],"bahn":"Langbahn"},{"title":"200m Lagen","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2026-06-10","w":"DJM Vorlauf","e":128.95,"v":[27.57,34.19,61.76,36.43,98.19,30.76]},{"d":"2026-04-25","w":"DM Vorlauf","e":129.0,"v":[27.47,34.69,62.16,35.85,98.01,30.99]},{"d":"2026-06-10","w":"DJM Finale","e":129.51,"v":[27.34,34.28,61.62,36.77,98.39,31.12]},{"d":"2026-03-01","w":"S&F Finale","e":130.33,"v":[28.08,35.07,63.15,35.66,98.81,31.52]},{"d":"2026-05-16","w":"NRW Jahrgang","e":130.96,"v":[27.71,35.7,63.41,36.51,99.92,31.04]},{"d":"2026-03-01","w":"S&F Vorlauf","e":132.02,"v":[28.07,35.21,63.28,37.32,100.6,31.42]},{"d":"2025-05-03","w":"DM Vorlauf","e":132.99,"v":[28.22,35.53,63.75,36.59,100.34,32.65]},{"d":"2026-02-01","w":"LUX Vorlauf","e":133.16,"v":[28.5,35.72,64.22,37.09,101.31,31.85]},{"d":"2026-03-21","w":"NRW Offen Finale","e":133.48,"v":[28.38,36.11,64.49,36.63,101.12,32.36]},{"d":"2026-03-21","w":"NRW Offen Vorlauf","e":133.67,"v":[28.3,null,null,null,null,null]},{"d":"2025-03-29","w":"Bezirk","e":134.25,"v":[29.24,36.49,65.73,37.27,103.0,31.25]},{"d":"2025-06-12","w":"DJM Vorlauf","e":134.66,"v":[28.51,36.81,65.32,37.07,102.39,32.27]},{"d":"2025-05-24","w":"NRW Jahrgang","e":136.01,"v":[28.68,36.88,65.56,37.52,103.08,32.93]},{"d":"2025-04-05","w":"NRW Offen Vorlauf","e":137.22,"v":[29.21,36.64,65.85,38.31,104.16,33.06]},{"d":"2025-04-05","w":"NRW Offen Finale","e":138.66,"v":[29.37,38.44,67.81,38.4,106.21,32.45]}],"bahn":"Langbahn"},{"title":"200m Brust","cols":["Split 1","Split 2","nach 100m","Split 3","nach 150m","Split 4"],"rows":[{"d":"2025-11-01","w":"NRW Jahrgang","e":135.66,"v":[30.4,34.78,65.18,35.02,100.2,35.46]},{"d":"2025-11-16","w":"DKM Vorlauf","e":136.11,"v":[30.73,34.28,65.01,35.18,100.19,35.92]},{"d":"2026-01-10","w":"DMS Oberliga","e":138.29,"v":[null,null,66.25,null,null,null]},{"d":"2024-11-01","w":"NRW Jahrgang","e":138.59,"v":[31.5,35.61,67.11,35.92,103.03,35.56]},{"d":"2024-11-17","w":"DKM Vorlauf","e":138.59,"v":[31.17,35.24,66.41,36.33,102.74,35.85]},{"d":"2024-11-30","w":"DMS Bundesliga","e":139.89,"v":[31.58,35.71,67.29,36.66,103.95,35.94]}],"bahn":"Kurzbahn"},{"title":"100m Brust","cols":["Split 1","Split 2"],"rows":[{"d":"2025-11-01","w":"NRW Vorlauf","e":63.67,"v":[29.97,33.7]},{"d":"2025-09-27","w":"Bezirk","e":63.93,"v":[30.18,33.75]},{"d":"2025-11-13","w":"DKM Vorlauf","e":64.02,"v":[30.32,33.7]},{"d":"2025-11-01","w":"NRW Finale","e":64.04,"v":[30.37,33.67]},{"d":"2025-09-20","w":"Stadtmeisterschaften","e":65.71,"v":[31.28,34.43]},{"d":"2026-01-10","w":"DMS Oberliga","e":64.24,"v":[null,null]}],"bahn":"Kurzbahn"}];
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const K = k => k;
+const ACC = ld('zeiten-konto-v1', null);
+const K = k => (ACC ? k + '@' + ACC.name.toLowerCase() : k);
 const BASE = BASE0.map(s => ({ bahn: s.bahn, title: s.title, cols: s.cols.slice(), rows: [] }));
-let own = ld(K('zeiten-eigene-v1'), []), goals = ld(K('zeiten-ziele-v1'), {}), custom = ld(K('zeiten-strecken-v1'), []), deleted = ld(K('zeiten-geloescht-v1'), []);
+let own = ld(K('zeiten-eigene-v1'), []), goals = ld(K('zeiten-ziele-v1'), {}), custom = ld(K('zeiten-strecken-v1'), []), deleted = ld(K('zeiten-geloescht-v1'), []), gone = ld(K('zeiten-gone-v1'), []);
 let DATA = BASE.concat(custom);
 const norm = r => {
   if (r.rd !== undefined) return r;
@@ -311,6 +324,7 @@ let design = ld(K('zeiten-design-v1'), { theme: 'klar', accent: null }), foto = 
 const store = quiet => {
   sv(K('zeiten-eigene-v1'), own); sv(K('zeiten-ziele-v1'), goals); sv(K('zeiten-strecken-v1'), custom);
   sv(K('zeiten-geloescht-v1'), deleted);
+  sv(K('zeiten-gone-v1'), gone);
   DATA = BASE.concat(custom);
   if (!quiet) markDirty();
 };
@@ -322,6 +336,7 @@ const DER = {
 };
 const rowsOf = s => s.rows.concat(own.filter(o => o.b === s.bahn && o.s === s.title));
 const gkey = s => s.bahn + '|' + s.title;
+const isVis = s => s.custom || rowsOf(s).length > 0;
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -361,7 +376,7 @@ const toast = m => {
   tt = setTimeout(() => t.classList.remove('on'), 3500);
 };
 
-let cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false;
+let cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false, ncT = false, bahn = (DATA.find(isVis) || {}).bahn || 'Langbahn';
 const tabs = $('#tabs'), fy = $('#fy'), fq = $('#fq');
 
 /* Verlauf als Diagramm */
@@ -427,43 +442,48 @@ function stats(s, all, best) {
 }
 
 function render() {
-  const s = DATA[cur];
-  $$('#bahn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === s.bahn));
+  const sh = DATA.filter(x => x.bahn === bahn && isVis(x));
+  if (!(DATA[cur] && DATA[cur].bahn === bahn && isVis(DATA[cur]))) cur = sh.length ? DATA.indexOf(sh[0]) : 0;
+  const s = DATA[cur], ul = $('#list'), hide = mview || !sh.length;
+  $$('#bahn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === bahn));
+  $('#mbtn').setAttribute('aria-pressed', mview);
   $$('.bar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  tabs.hidden = !sh.length;
+  $$('.flt,.bar').forEach(x => { x.hidden = hide; });
   const sl = tabs.scrollLeft;
   tabs.replaceChildren();
-  DATA.forEach((x, i) => {
-    if (x.bahn !== s.bahn) return;
-    const b = el('button', 'tab', x.title);
+  sh.forEach(x => {
+    const i = DATA.indexOf(x), b = el('button', 'tab', x.title);
     b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', !mview && i === cur);
+    b.setAttribute('aria-selected', i === cur && !mview);
     b.onclick = () => { cur = i; mview = false; anim = true; render(); };
     tabs.append(b);
   });
-
-  const mt = el('button', 'tab', 'Wettkämpfe');
-  mt.setAttribute('role', 'tab');
-  mt.setAttribute('aria-selected', mview);
-  mt.onclick = () => { mview = true; anim = true; render(); };
-  tabs.append(mt);
   tabs.scrollLeft = sl;
   const at = tabs.querySelector('[aria-selected=true]');
   if (at) {
     if (at.offsetLeft < tabs.scrollLeft) tabs.scrollLeft = at.offsetLeft - 2;
     else if (at.offsetLeft + at.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = at.offsetLeft + at.offsetWidth - tabs.clientWidth + 2;
   }
-  $$('.flt,.bar').forEach(x => { x.hidden = mview; });
-  const all = rowsOf(s), ul = $('#list');
   ul.replaceChildren();
   if (mview) {
     $('#hero').replaceChildren();
     ul.classList.toggle('in', anim);
     anim = false;
-    meets(s.bahn, ul);
+    meets(bahn, ul);
     return;
   }
+  if (!sh.length) {
+    $('#hero').replaceChildren(welcome(bahn));
+    anim = false;
+    return;
+  }
+  const all = rowsOf(s);
   if (!all.length) {
-    $('#hero').replaceChildren(el('p', 'hint', 'Noch keine Zeit eingetragen. Tippe auf das Plus.'));
+    const bx = el('div');
+    bx.append(el('p', 'hint', 'Noch keine Zeit bei dieser Strecke. Tippe auf das Plus.'));
+    if (s.custom) { const rb = el('button', 'link', 'Strecke entfernen'); rb.onclick = () => removeSheet(s); bx.append(rb); }
+    $('#hero').replaceChildren(bx);
     $('#count').textContent = '0 Zeiten';
     return;
   }
@@ -562,14 +582,16 @@ function render() {
 
 $$('#bahn button').forEach(b => {
   b.onclick = () => {
-    if (DATA[cur].bahn === b.dataset.b) return;
-    const t = DATA[cur].title;
-    const j = DATA.findIndex(s => s.bahn === b.dataset.b && s.title === t);
-    cur = j >= 0 ? j : Math.max(0, DATA.findIndex(s => s.bahn === b.dataset.b));
+    if (bahn === b.dataset.b) return;
+    const t = DATA[cur] && DATA[cur].title;
+    bahn = b.dataset.b;
+    const j = DATA.findIndex(s => s.bahn === bahn && s.title === t && isVis(s));
+    if (j >= 0) cur = j;
     anim = true;
     render();
   };
 });
+$('#mbtn').onclick = () => { mview = !mview; anim = true; render(); };
 $$('.bar button').forEach(b => { b.onclick = () => { mode = b.dataset.m; render(); }; });
 fy.onchange = () => { fyv = fy.value; render(); };
 fq.oninput = () => { fqv = fq.value; render(); };
@@ -634,7 +656,7 @@ function fillStrecken(title) {
   $$('#fb button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === fbahn));
   fs.replaceChildren();
   DATA.forEach((x, i) => {
-    if (x.bahn !== fbahn) return;
+    if (x.bahn !== fbahn || !isVis(x)) return;
     const o = el('option', '', x.title);
     o.value = i;
     fs.append(o);
@@ -642,14 +664,14 @@ function fillStrecken(title) {
   const o = el('option', '', 'Eigene Strecke …');
   o.value = 'new';
   fs.append(o);
-  const j = DATA.findIndex(x => x.bahn === fbahn && x.title === title);
+  const j = DATA.findIndex(x => x.bahn === fbahn && x.title === title && isVis(x));
   if (title === null) fs.value = 'new'; else if (j >= 0) fs.value = j;
   buildFields();
 }
 function openForm(r) {
   const s = r ? DATA.find(x => x.bahn === r.b && x.title === r.s) : DATA[cur];
   editId = r ? r.id : null;
-  fbahn = s.bahn;
+  fbahn = r ? s.bahn : bahn;
   $('#dt').textContent = r ? 'Zeit bearbeiten' : 'Neue Zeit';
   $('#fd').value = r ? r.d : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('#fw').value = r ? r.w : '';
@@ -663,7 +685,9 @@ function openForm(r) {
     o.value = w;
     wl.append(o);
   });
-  fillStrecken(s.title);
+  fillStrecken(r || (s.bahn === bahn && isVis(s)) ? s.title : '');
+  ncT = false;
+  $('#nc').value = '2';
   if (r) {
     ft.querySelectorAll('input').forEach(i => {
       const k = i.dataset.k, x = k === 'Endzeit' ? r.e : r.v[s.cols.indexOf(k)];
@@ -677,7 +701,8 @@ $$('#fb button').forEach(b => {
   b.onclick = () => { fbahn = b.dataset.b; fillStrecken(fs.value === 'new' ? null : DATA[+fs.value].title); };
 });
 fs.onchange = buildFields;
-$('#nc').oninput = buildFields;
+$('#nc').oninput = () => { ncT = true; buildFields(); };
+$('#nn').oninput = () => { if (ncT) return; const d = parseInt($('#nn').value, 10); $('#nc').value = d >= 100 ? Math.min(16, d / 50) : 0; buildFields(); };
 $('#cancel').onclick = () => dlg.close();
 $$('#fr button').forEach(b => { b.onclick = () => setR(b.dataset.r); });
 $('#add').onclick = () => openForm();
@@ -685,7 +710,7 @@ const fail = m => { err.textContent = m; };
 $('#form').onsubmit = e => {
   e.preventDefault();
   const v = readVals(), d = $('#fd').value, w = $('#fw').value.trim().replace(/\s+/g, ' ');
-  const isNew = fs.value === 'new', name = $('#nn').value.trim().replace(/\s+/g, ' ');
+  const isNew = fs.value === 'new', name = $('#nn').value.trim().replace(/\s+/g, ' ').replace(/^(\d+)\s*m\s+/i, '$1m ');
   const bad = Object.keys(v).find(k => Number.isNaN(v[k]));
   if (!d) return fail('Bitte ein Datum wählen.');
   if (!w) return fail('Bitte den Wettkampf eintragen.');
@@ -695,7 +720,7 @@ $('#form').onsubmit = e => {
   let s;
   if (isNew) {
     s = DATA.find(x => x.bahn === fbahn && x.title === name);
-    if (!s) { s = { bahn: fbahn, title: name, cols: curCols(), rows: [], custom: true }; custom.push(s); }
+    if (!s) { s = { bahn: fbahn, title: name, cols: curCols(), rows: [], custom: true }; custom.push(s); gone = gone.filter(k => k !== fbahn + '|' + name); }
   } else s = DATA[+fs.value];
   const prev = rowsOf(s).filter(o => o.id !== editId);
   const isPB = !prev.length || v.Endzeit < Math.min(...prev.map(o => o.e));
@@ -994,6 +1019,7 @@ function addLx(c) {
   if (!s) {
     s = { bahn: c.bahn, title, cols: Array.from({ length: c.dist > 50 ? c.dist / 50 : 0 }, (_, i) => 'Split ' + (i + 1)), rows: [], custom: true };
     custom.push(s);
+    gone = gone.filter(k => k !== s.bahn + '|' + s.title);
     store();
   }
   if (dupOf(s, c)) return false;
@@ -1138,7 +1164,7 @@ const opt = (sel, v, t) => { const o = el('option', '', t); o.value = v; sel.app
 function planUI() {
   const b = $('#cb');
   b.replaceChildren();
-  const opts = DATA.map((s, i) => [i, s]).filter(x => x[1].cols.some(c => /^Split \d+$/.test(c)));
+  const opts = DATA.map((s, i) => [i, s]).filter(x => isVis(x[1]) && x[1].cols.some(c => /^Split \d+$/.test(c)));
   if (!opts.length) { b.append(el('p', 'hint', 'Keine Strecke mit Zwischenzeiten vorhanden.')); return; }
   const sel = el('select'), mo = el('select'), zi = tIn(), out = el('div', 'pt');
   opts.forEach(x => opt(sel, x[0], x[1].title + ' ' + x[1].bahn));
@@ -1236,7 +1262,7 @@ $('#cc').onclick = () => cd.close();
 
 /* Startdaten: Excel-Zeiten einmalig als normale Einträge übernehmen */
 function migrate() {
-  if (ld(K('zeiten-start-v1'), false)) return;
+  if (ACC || ld(K('zeiten-start-v1'), false)) return;
   const have = new Set(own.map(o => o.id).concat(deleted));
   BASE0.forEach((s, si) => s.rows.forEach((r, i) => {
     const id = 'x' + si + '_' + i;
@@ -1246,66 +1272,56 @@ function migrate() {
   store();
 }
 
-/* Cloud (Supabase) */
-const SB = { url: 'https://tqeonygnyyirpjlqlptv.supabase.co', key: 'sb_publishable_Z6vUMZZqYq1v4fhx8MIy4A_AX-qHiAE' };
-let sess = ld(K('zeiten-cloud-v1'), null), syncTs = ld(K('zeiten-synczeit-v1'), ''), dirty = ld(K('zeiten-dirty-v1'), false), lastUid = ld(K('zeiten-uid-v1'), '');
-let syncing = false, cstat = '', cT, rev = 0, guest = ld(K('zeiten-gast-v1'), false);
-const hdr = t => Object.assign({ apikey: SB.key, 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {});
-const msgOf = (j, st) => {
-  const m = String((j && (j.msg || j.message || j.error_description || j.error)) || ''), c = String((j && (j.error_code || j.code)) || ''), a = m + ' ' + c;
-  if (/invalid login|invalid_credentials/i.test(a)) return 'E-Mail oder Passwort stimmt nicht.';
-  if (/already registered|user_already_exists/i.test(a)) return 'Diese E-Mail ist schon registriert. Melde dich an.';
-  if (/at least \d+ characters|weak_password/i.test(a)) return 'Das Passwort ist zu kurz (mindestens 6 Zeichen).';
-  if (/not confirmed/i.test(a)) return 'Die E-Mail ist noch nicht bestätigt.';
-  if (/signup.*disabled|signups not allowed/i.test(a)) return 'Neue Registrierungen sind in Supabase ausgeschaltet.';
-  if (/rate limit|over_.*rate/i.test(a)) return 'Zu viele Versuche. Bitte warte kurz.';
-  if (/email_address_invalid|email.*invalid/i.test(a)) return 'Diese E-Mail-Adresse wird nicht akzeptiert.';
-  if (/PGRST205|zeiten_data/i.test(a)) return 'Die Tabelle fehlt in Supabase. Führe zuerst das SQL aus der Anleitung aus.';
-  return m || 'Fehler ' + st;
+/* Leere Ansicht, Strecke entfernen */
+const welcome = b => {
+  const d = el('div', 'welcome');
+  d.append(el('h2', '', 'Noch keine ' + b + '-Zeiten'), el('p', 'hint', 'Tippe unten rechts auf das Plus und trage deine erste Zeit ein. Die Strecke legst du dabei selbst fest, zum Beispiel 100m Brust. Du kannst auch ein Protokoll einlesen.'));
+  return d;
 };
-async function sbReq(path, opt, tok) {
+function removeSheet(s) {
+  custom = custom.filter(x => x !== s);
+  gone.push(s.bahn + '|' + s.title);
+  store();
+  render();
+}
+
+/* Konto und Cloud (Supabase): Name und optionales Passwort */
+const SB = { url: 'https://tqeonygnyyirpjlqlptv.supabase.co', key: 'sb_publishable_Z6vUMZZqYq1v4fhx8MIy4A_AX-qHiAE' };
+let sess = ACC, syncTs = ld(K('zeiten-synczeit-v1'), ''), dirty = ld(K('zeiten-dirty-v1'), false);
+let syncing = false, cstat = '', cT, rev = 0, guest = ld('zeiten-gast-v1', false);
+const ERR = {
+  name_invalid: 'Der Name braucht 3 bis 30 Zeichen.',
+  pass_invalid: 'Das Passwort braucht mindestens 4 Zeichen.',
+  name_taken: 'Diesen Namen gibt es schon. Wähle einen anderen oder melde dich an.',
+  login_failed: 'Name oder Passwort stimmt nicht.',
+  locked: 'Zu viele Fehlversuche. Bitte warte 10 Minuten.',
+  session: 'Deine Sitzung ist abgelaufen. Bitte melde dich neu an.',
+  too_big: 'Die Daten sind zu groß.'
+};
+async function rpc(fn, args) {
   let r;
-  try { r = await fetch(SB.url + path, Object.assign({}, opt, { headers: Object.assign(hdr(tok), opt.headers || {}) })); }
+  try { r = await fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); }
   catch (e) { throw new Error('Keine Verbindung zum Server.'); }
   let j = null;
   try { j = await r.json(); } catch (e) {}
-  if (!r.ok) { const er = new Error(msgOf(j, r.status)); er.status = r.status; throw er; }
+  if (!r.ok) {
+    const t = JSON.stringify(j || '');
+    throw new Error(/PGRST20[25]|42883|Could not find|does not exist/i.test(t) ? 'Die Datenbank ist noch nicht eingerichtet. Führe zuerst das SQL aus der Anleitung aus.' : ((j && (j.message || j.hint)) || 'Fehler ' + r.status));
+  }
+  if (j && j.error) { const er = new Error(ERR[j.error] || j.error); er.code = j.error; throw er; }
   return j;
 }
-const setSess = j => {
-  sess = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email, name: (j.user.user_metadata || {}).name || '' };
-  sv(K('zeiten-cloud-v1'), sess);
-};
-async function token() {
-  if (!sess) throw new Error('Nicht angemeldet.');
-  if (Date.now() > sess.exp - 60000) {
-    try { setSess(await sbReq('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: sess.rt }) })); }
-    catch (e) {
-      if (e.status === 400 || e.status === 401) { sess = null; sv(K('zeiten-cloud-v1'), null); cloudView(); throw new Error('Bitte melde dich neu an.'); }
-      throw e;
-    }
-  }
-  return sess.at;
-}
-const REST = '/rest/v1/zeiten_data';
-async function pull() {
-  const a = await sbReq(REST + '?select=data,updated_at&user_id=eq.' + sess.uid, { method: 'GET' }, await token());
-  return a[0] || null;
-}
+async function pull() { const j = await rpc('app_get', { p_token: sess.tk }); return j.row || null; }
 async function put(row, data) {
-  const ts = new Date().toISOString(), t = await token();
-  const opt = { method: row ? 'PATCH' : 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row ? { data, updated_at: ts } : { user_id: sess.uid, data, updated_at: ts }) };
-  try {
-    const a = await sbReq(REST + (row ? '?user_id=eq.' + sess.uid + '&updated_at=eq.' + encodeURIComponent(row.updated_at) : ''), opt, t);
-    return a[0] || null;
-  } catch (e) { if (!row && e.status === 409) return null; throw e; }
+  const j = await rpc('app_put', { p_token: sess.tk, p_data: data, p_prev: row ? row.updated_at : null });
+  return j.conflict ? null : { updated_at: j.updated_at };
 }
-const snap = () => ({ v: 1, own, goals, custom, deleted, design });
+const snap = () => ({ v: 1, own, goals, custom, deleted, gone, design });
 function mergeData(L, R) {
-  const dead = new Set((L.deleted || []).concat(R.deleted || [])), m = {}, cs = {};
+  const dead = new Set((L.deleted || []).concat(R.deleted || [])), gn = new Set((L.gone || []).concat(R.gone || [])), m = {}, cs = {};
   (R.own || []).concat(L.own || []).forEach(o => { if (!dead.has(o.id) && (!m[o.id] || (o.u || 0) >= (m[o.id].u || 0))) m[o.id] = o; });
-  (R.custom || []).concat(L.custom || []).forEach(s => { cs[s.bahn + '|' + s.title] = s; });
-  return { v: 1, own: Object.keys(m).map(k => m[k]), goals: Object.assign({}, R.goals, L.goals), custom: Object.keys(cs).map(k => cs[k]), deleted: [...dead], design: L.design || R.design };
+  (R.custom || []).concat(L.custom || []).forEach(s => { const k = s.bahn + '|' + s.title; if (!gn.has(k)) cs[k] = s; });
+  return { v: 1, own: Object.keys(m).map(k => m[k]), goals: Object.assign({}, R.goals, L.goals), custom: Object.keys(cs).map(k => cs[k]), deleted: [...dead], gone: [...gn], design: L.design || R.design };
 }
 function applyData(d) {
   own = (d.own || []).map(norm);
@@ -1313,9 +1329,9 @@ function applyData(d) {
   custom = d.custom || [];
   custom.forEach(s => { s.rows = s.rows || []; s.rows.forEach(norm); });
   deleted = d.deleted || [];
+  gone = d.gone || [];
   if (d.design) { design = d.design; sv(K('zeiten-design-v1'), design); applyDesign(); buildDesign(); }
   store(true);
-  if (cur >= DATA.length) cur = 0;
   render();
 }
 function markDirty() {
@@ -1323,10 +1339,10 @@ function markDirty() {
   dirty = true;
   sv(K('zeiten-dirty-v1'), true);
   clearTimeout(cT);
-  if (sess) cT = setTimeout(syncNow, 1500);
+  if (sess && !sess.expired) cT = setTimeout(syncNow, 1500);
 }
 async function syncNow() {
-  if (!sess || syncing) return;
+  if (!sess || sess.expired || syncing) return;
   syncing = true;
   cstat = 'Synchronisiere …';
   cloudView();
@@ -1343,70 +1359,91 @@ async function syncNow() {
     sv(K('zeiten-synczeit-v1'), syncTs);
     sv(K('zeiten-dirty-v1'), dirty);
     cstat = 'Zuletzt synchronisiert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + '.';
-  } catch (e) { cstat = 'Synchronisierung fehlgeschlagen: ' + e.message; }
+  } catch (e) {
+    if (e.code === 'session') { sess.expired = true; cstat = ERR.session; }
+    else cstat = 'Synchronisierung fehlgeschlagen: ' + e.message;
+  }
   syncing = false;
   cloudView();
-  if (dirty && sess && !/fehlgeschlagen/.test(cstat)) { clearTimeout(cT); cT = setTimeout(syncNow, 800); }
+  if (dirty && sess && !sess.expired && !/fehlgeschlagen/.test(cstat)) { clearTimeout(cT); cT = setTimeout(syncNow, 800); }
 }
 function cloudView() {
-  const li = !!sess, who = li ? (sess.name || sess.email) : '';
-  $('#cin').hidden = li;
-  $('#cout').hidden = !li;
-  $('#cwho').textContent = li ? 'Angemeldet als ' + who : '';
-  $('#cst').textContent = li ? (cstat || (dirty ? 'Änderungen warten auf die Synchronisierung.' : 'Alles synchronisiert.')) : '';
-  $('#cls').textContent = li ? 'Angemeldet als ' + who + (dirty ? ', Änderungen warten auf die Cloud.' : ', alles synchronisiert.') : 'Nicht angemeldet. Deine Zeiten sind nur auf diesem Gerät gespeichert.';
+  const on = !!sess && !sess.expired;
+  $('#cin').hidden = on;
+  $('#cout').hidden = !on;
+  $('#cwho').textContent = on ? 'Angemeldet als ' + sess.name : '';
+  $('#cst').textContent = on ? (cstat || (dirty ? 'Änderungen warten auf die Synchronisierung.' : 'Alles synchronisiert.')) : '';
+  $('#cnp').textContent = on ? (sess.np ? 'Dein Konto hat kein Passwort. Setze eins, damit niemand sonst auf deine Zeiten zugreifen kann.' : 'Dein Konto ist mit einem Passwort geschützt.') : '';
+  $('#cls').textContent = sess ? (sess.expired ? 'Bitte melde dich neu an (' + sess.name + ').' : 'Angemeldet als ' + sess.name + (dirty ? ', Änderungen warten auf die Cloud.' : ', alles synchronisiert.')) : 'Nicht angemeldet. Deine Zeiten sind nur auf diesem Gerät gespeichert.';
+  if (sess && sess.expired) { $('#cn').value = sess.name; $('#cer').textContent = ERR.session; }
+}
+const hasLocal = () => { try { return (JSON.parse(localStorage.getItem('zeiten-eigene-v1')) || []).length > 0; } catch (e) { return false; } };
+function copyLocal(nm) {
+  const sfx = '@' + nm.toLowerCase();
+  ['eigene', 'ziele', 'strecken', 'geloescht', 'gone', 'design', 'foto'].forEach(k => {
+    const v = localStorage.getItem('zeiten-' + k + '-v1');
+    if (v != null) localStorage.setItem('zeiten-' + k + '-v1' + sfx, v);
+  });
+  localStorage.setItem('zeiten-dirty-v1' + sfx, 'true');
 }
 async function cAuth(kind) {
-  const email = $('#ce').value.trim().toLowerCase(), pw = $('#cp').value, name = $('#cn').value.trim(), er = $('#cer');
+  const name = $('#cn').value.trim().replace(/\s+/g, ' '), pw = $('#cp').value, er = $('#cer');
   er.textContent = '';
-  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = 'Bitte eine gültige E-Mail-Adresse eintragen.'; return; }
-  if (pw.length < 6) { er.textContent = 'Das Passwort braucht mindestens 6 Zeichen.'; return; }
+  if (name.length < 3) { er.textContent = 'Bitte einen Namen mit mindestens 3 Zeichen eintragen.'; return; }
   const bs = $$('#cin .save');
   bs.forEach(b => { b.disabled = true; });
   try {
-    const j = kind === 'in'
-      ? await sbReq('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pw }) })
-      : await sbReq('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: pw, data: name ? { name } : {} }) });
-    if (!j.access_token) { er.textContent = 'Registriert. Bitte bestätige die E-Mail im Postfach und melde dich danach an.'; return; }
-    if (lastUid && lastUid !== j.user.id) {
-      if (!confirm('In diesem Profil liegen Zeiten eines anderen Kontos. Sie werden durch die Daten dieses Kontos ersetzt. Fortfahren?')) return;
-      own = []; goals = {}; custom = []; deleted = [];
-      store(true);
-      cur = 0;
-      syncTs = '';
-      render();
+    const j = await rpc(kind === 'in' ? 'app_login' : 'app_register', { p_user: name, p_pass: pw });
+    if (sess && sess.name.toLowerCase() === j.name.toLowerCase()) {
+      sess.tk = j.token;
+      delete sess.expired;
+      sess.np = !j.has_pass;
+      sv('zeiten-konto-v1', { name: sess.name, tk: sess.tk, np: sess.np });
+      $('#cp').value = '';
+      cstat = '';
+      cloudView();
+      toast('Angemeldet');
+      syncNow();
+      return;
     }
-    setSess(j);
-    lastUid = j.user.id;
-    sv(K('zeiten-uid-v1'), lastUid);
-    rev++;
-    dirty = true;
-    sv(K('zeiten-dirty-v1'), true);
-    $('#cp').value = '';
-    cstat = '';
-    cloudView();
-    toast('Angemeldet');
-    syncNow();
+    if (!ACC && hasLocal() && confirm('Auf diesem Gerät sind schon Zeiten gespeichert. Sollen sie in das Konto „' + j.name + '“ übernommen werden?\n\nOK = übernehmen\nAbbrechen = mit leerem Konto starten (die Zeiten bleiben auf dem Gerät erhalten)')) copyLocal(j.name);
+    sv('zeiten-konto-v1', { name: j.name, tk: j.token, np: !j.has_pass });
+    location.reload();
   } catch (e) { er.textContent = e.message; }
   finally { bs.forEach(b => { b.disabled = false; }); }
 }
 function cloudInit() {
-  $('#cl').onclick = () => { md.close(); $('#cer').textContent = ''; cloudView(); $('#cld').showModal(); };
+  $('#cl').onclick = () => { md.close(); $('#cer').textContent = ''; $('#cer2').textContent = ''; cloudView(); $('#cld').showModal(); };
   $('#cldc').onclick = () => $('#cld').close();
-  $('#cgu').onclick = () => { guest = true; sv(K('zeiten-gast-v1'), true); $('#cld').close(); };
+  $('#cgu').onclick = () => { guest = true; sv('zeiten-gast-v1', true); $('#cld').close(); };
   $('#cli').onclick = () => cAuth('in');
   $('#cre').onclick = () => cAuth('up');
   $('#csy').onclick = () => syncNow();
+  $('#cps').onclick = async () => {
+    const er = $('#cer2');
+    er.textContent = '';
+    try {
+      const j = await rpc('app_setpass', { p_token: sess.tk, p_old: $('#cpo').value, p_new: $('#cpn').value });
+      sess.np = !j.has_pass;
+      sv('zeiten-konto-v1', { name: sess.name, tk: sess.tk, np: sess.np });
+      $('#cpo').value = '';
+      $('#cpn').value = '';
+      cloudView();
+      toast(j.has_pass ? 'Passwort geändert' : 'Passwort entfernt');
+    } catch (e) {
+      if (e.code === 'session') { sess.expired = true; cloudView(); }
+      er.textContent = e.code === 'login_failed' ? 'Das aktuelle Passwort stimmt nicht.' : e.message;
+    }
+  };
   $('#clo').onclick = async () => {
-    const t = sess && sess.at;
-    sess = null;
-    guest = true;
-    sv(K('zeiten-gast-v1'), true);
-    sv(K('zeiten-cloud-v1'), null);
-    cstat = '';
-    cloudView();
-    toast('Abgemeldet');
-    try { await fetch(SB.url + '/auth/v1/logout', { method: 'POST', headers: hdr(t) }); } catch (e) {}
+    if (dirty) await syncNow();
+    if (dirty && !confirm('Es gibt Änderungen, die noch nicht in der Cloud sind. Trotzdem abmelden? Sie gehen dann auf diesem Gerät verloren.')) return;
+    const sfx = '@' + sess.name.toLowerCase(), tk = sess.tk;
+    try { await rpc('app_logout', { p_token: tk }); } catch (e) {}
+    ['eigene', 'ziele', 'strecken', 'geloescht', 'gone', 'design', 'foto', 'name', 'synczeit', 'dirty'].forEach(k => localStorage.removeItem('zeiten-' + k + '-v1' + sfx));
+    localStorage.removeItem('zeiten-konto-v1');
+    sv('zeiten-gast-v1', true);
+    location.reload();
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   addEventListener('online', () => syncNow());
