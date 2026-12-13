@@ -1,4 +1,4 @@
-const CACHE = 'zeiten-v1';
+const CACHE = 'zeiten-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -13,7 +13,15 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Netzwerk zuerst (Updates kommen automatisch), offline aus dem Cache
+// Nur eigene Dateien (GET) werden zwischengespeichert.
+// Aufrufe an die Cloud (Supabase) und alle anderen Anfragen laufen unverändert am Service Worker vorbei.
 self.addEventListener('fetch', e => {
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(r).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
+      return res;
+    }).catch(() => caches.match(r))
+  );
 });

@@ -174,6 +174,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .mbtn{flex:none;margin:1px 0 8px;padding:5px 11px;border-radius:999px;border:1px solid var(--hair);background:var(--surf);font-size:13px;font-weight:600;color:var(--ink)}
 .mbtn[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
 .welcome h2{margin:4px 0 8px}
+.chk{display:flex;align-items:center;gap:12px;margin-top:16px;color:var(--ink);font-size:16px}
+#cdiag{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -252,13 +254,14 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <dialog id="cld" aria-labelledby="cldh">
   <header><h2 id="cldh">Konto</h2><button type="button" id="cldc" class="link">Schließen</button></header>
   <div id="cin">
-    <p class="hint">Mit einem Konto werden deine Zeiten in der Cloud gespeichert und sind auf all deinen Geräten verfügbar. Ein Konto besteht nur aus einem Namen und einem Passwort, das du auch weglassen kannst. Eine E-Mail brauchst du nicht. Ein neues Konto startet leer.</p>
+    <div class="pill" id="cmode" role="group" aria-label="Anmelden oder neu anlegen"><button data-k="in">Anmelden</button><button data-k="up">Neues Profil</button></div>
+    <p class="hint" id="cmh"></p>
     <label>Name<input id="cn" maxlength="30" autocomplete="off" autocapitalize="none"></label>
-    <label>Passwort (optional)<input id="cp" type="password" autocomplete="off"></label>
-    <p class="hint">Ohne Passwort kann jeder, der deinen Namen kennt, deine Zeiten sehen und ändern. Ein vergessenes Passwort lässt sich nicht zurücksetzen.</p>
+    <label class="chk" id="cchl" hidden><input type="checkbox" id="cch"> Mit Passwort schützen</label>
+    <label id="cpl">Passwort<input id="cp" type="password" autocomplete="off"></label>
+    <p class="hint" id="cwarn" hidden>Ohne Passwort kann jeder, der deinen Namen kennt, deine Zeiten sehen und ändern. Ein vergessenes Passwort lässt sich nicht zurücksetzen.</p>
     <p id="cer" class="err" role="alert"></p>
-    <button class="save" id="cli">Anmelden</button>
-    <button class="save alt" id="cre">Neues Konto anlegen</button>
+    <button class="save" id="cgo">Anmelden</button>
     <button type="button" class="link wide" id="cgu">Ohne Konto fortfahren</button>
   </div>
   <div id="cout" hidden>
@@ -273,6 +276,18 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <button class="save alt" id="cps">Passwort ändern</button>
     <button class="save alt" id="clo">Abmelden</button>
   </div>
+  <button type="button" class="link wide" id="ctest">Verbindung testen</button>
+  <p class="hint" id="cdiag"></p>
+</dialog>
+
+<dialog id="rnd" aria-labelledby="rnh">
+<form id="rnf" novalidate>
+  <header><h2 id="rnh">Wettkampf umbenennen</h2><button type="button" id="rnc" class="link">Abbrechen</button></header>
+  <p class="hint" id="rnt"></p>
+  <label>Neuer Name<input id="rnn" maxlength="60" autocomplete="off"></label>
+  <p id="rne" class="err" role="alert"></p>
+  <button class="save" type="submit">Speichern</button>
+</form>
 </dialog>
 
 <dialog id="cd" aria-labelledby="ch">
@@ -1103,6 +1118,10 @@ function meets(bahn, ul) {
       line.append(l, t);
       sp.append(line);
     });
+    const ac = el('div', 'acts'), rb = el('button', '', 'Namen des Wettkampfs ändern');
+    rb.onclick = () => openRename(m);
+    ac.append(rb);
+    sp.append(ac);
     row.onclick = () => {
       const o = !sw.classList.contains('open');
       sw.classList.toggle('open', o);
@@ -1272,6 +1291,31 @@ function migrate() {
   store();
 }
 
+/* Wettkampf umbenennen */
+let rnIds = [];
+function openRename(m) {
+  rnIds = m.rows.map(x => x.r.id).filter(Boolean);
+  $('#rnn').value = m.w;
+  $('#rnt').textContent = 'Der neue Name gilt für alle ' + rnIds.length + (rnIds.length === 1 ? ' Start' : ' Starts') + ' dieses Wettkampfs.';
+  $('#rne').textContent = '';
+  $('#rnd').showModal();
+}
+$('#rnc').onclick = () => $('#rnd').close();
+$('#rnf').onsubmit = e => {
+  e.preventDefault();
+  const nm = $('#rnn').value.trim().replace(/\s+/g, ' ');
+  if (!nm) { $('#rne').textContent = 'Bitte einen Namen eintragen.'; return; }
+  own.forEach(o => {
+    if (!rnIds.includes(o.id)) return;
+    if (o.rd) o.w = nm; else { const t = { w: nm }; norm(t); o.w = t.w; o.rd = t.rd; }
+    o.u = Date.now();
+  });
+  store();
+  $('#rnd').close();
+  render();
+  toast('Wettkampf umbenannt');
+};
+
 /* Leere Ansicht, Strecke entfernen */
 const welcome = b => {
   const d = el('div', 'welcome');
@@ -1301,7 +1345,7 @@ const ERR = {
 async function rpc(fn, args) {
   let r;
   try { r = await fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); }
-  catch (e) { throw new Error('Keine Verbindung zum Server.'); }
+  catch (e) { throw new Error('Keine Verbindung zum Server (' + ((e && e.message) || e) + ').'); }
   let j = null;
   try { j = await r.json(); } catch (e) {}
   if (!r.ok) {
@@ -1375,7 +1419,7 @@ function cloudView() {
   $('#cst').textContent = on ? (cstat || (dirty ? 'Änderungen warten auf die Synchronisierung.' : 'Alles synchronisiert.')) : '';
   $('#cnp').textContent = on ? (sess.np ? 'Dein Konto hat kein Passwort. Setze eins, damit niemand sonst auf deine Zeiten zugreifen kann.' : 'Dein Konto ist mit einem Passwort geschützt.') : '';
   $('#cls').textContent = sess ? (sess.expired ? 'Bitte melde dich neu an (' + sess.name + ').' : 'Angemeldet als ' + sess.name + (dirty ? ', Änderungen warten auf die Cloud.' : ', alles synchronisiert.')) : 'Nicht angemeldet. Deine Zeiten sind nur auf diesem Gerät gespeichert.';
-  if (sess && sess.expired) { $('#cn').value = sess.name; $('#cer').textContent = ERR.session; }
+  if (sess && sess.expired) { setMode('in'); $('#cn').value = sess.name; $('#cer').textContent = ERR.session; }
 }
 const hasLocal = () => { try { return (JSON.parse(localStorage.getItem('zeiten-eigene-v1')) || []).length > 0; } catch (e) { return false; } };
 function copyLocal(nm) {
@@ -1387,9 +1431,10 @@ function copyLocal(nm) {
   localStorage.setItem('zeiten-dirty-v1' + sfx, 'true');
 }
 async function cAuth(kind) {
-  const name = $('#cn').value.trim().replace(/\s+/g, ' '), pw = $('#cp').value, er = $('#cer');
+  const name = $('#cn').value.trim().replace(/\s+/g, ' '), pw = kind === 'up' && !$('#cch').checked ? '' : $('#cp').value, er = $('#cer');
   er.textContent = '';
   if (name.length < 3) { er.textContent = 'Bitte einen Namen mit mindestens 3 Zeichen eintragen.'; return; }
+  if (kind === 'up' && $('#cch').checked && pw.length < 4) { er.textContent = ERR.pass_invalid; return; }
   const bs = $$('#cin .save');
   bs.forEach(b => { b.disabled = true; });
   try {
@@ -1412,12 +1457,42 @@ async function cAuth(kind) {
   } catch (e) { er.textContent = e.message; }
   finally { bs.forEach(b => { b.disabled = false; }); }
 }
+let amode = 'in';
+function setMode(k) {
+  amode = k;
+  const up = k === 'up', pw = $('#cch').checked;
+  $$('#cmode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('#cchl').hidden = !up;
+  $('#cpl').hidden = up && !pw;
+  $('#cwarn').hidden = !(up && !pw);
+  $('#cgo').textContent = up ? 'Profil anlegen' : 'Anmelden';
+  $('#cmh').textContent = up ? 'Ein neues Profil startet leer. Du brauchst nur einen Namen, ein Passwort ist optional.' : 'Melde dich mit deinem Namen an. Deine Zeiten werden dann aus der Cloud geladen. Hat dein Konto kein Passwort, lass das Feld leer.';
+  $('#cpl').firstChild.textContent = up ? 'Passwort (mindestens 4 Zeichen)' : 'Passwort';
+  $('#cer').textContent = '';
+}
+async function diag() {
+  const out = $('#cdiag'), L = [];
+  out.textContent = 'Teste …';
+  const step = async (label, f) => {
+    try { L.push(label + ': ' + await f()); } catch (e) { L.push(label + ': Fehler, ' + (e && e.message || e)); }
+    out.textContent = L.join('\n');
+  };
+  await step('Server erreichbar', async () => { const r = await fetch(SB.url + '/rest/v1/', { headers: { apikey: SB.key } }); return 'ja, Status ' + r.status; });
+  await step('Datenbank eingerichtet', async () => {
+    const r = await fetch(SB.url + '/rest/v1/rpc/app_login', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_user: '__test__', p_pass: '' }) });
+    const t = await r.text();
+    return r.ok ? 'ja' : 'nein, Status ' + r.status + ' ' + t.slice(0, 140);
+  });
+}
 function cloudInit() {
   $('#cl').onclick = () => { md.close(); $('#cer').textContent = ''; $('#cer2').textContent = ''; cloudView(); $('#cld').showModal(); };
   $('#cldc').onclick = () => $('#cld').close();
   $('#cgu').onclick = () => { guest = true; sv('zeiten-gast-v1', true); $('#cld').close(); };
-  $('#cli').onclick = () => cAuth('in');
-  $('#cre').onclick = () => cAuth('up');
+  $$('#cmode button').forEach(b => { b.onclick = () => setMode(b.dataset.k); });
+  $('#cch').onchange = () => setMode('up');
+  $('#cgo').onclick = () => cAuth(amode);
+  $('#ctest').onclick = diag;
+  setMode('in');
   $('#csy').onclick = () => syncNow();
   $('#cps').onclick = async () => {
     const er = $('#cer2');
