@@ -1358,8 +1358,12 @@ async function rpc(fn, args) {
   let j = null;
   try { j = await r.json(); } catch (e) {}
   if (!r.ok) {
-    const t = JSON.stringify(j || '');
-    throw new Error(/PGRST20[25]|42883|Could not find|does not exist/i.test(t) ? 'Die Datenbank ist noch nicht eingerichtet. Führe zuerst das SQL aus der Anleitung aus.' : ((j && (j.message || j.hint)) || 'Fehler ' + r.status));
+    const code = (j && j.code) || '', msg = (j && (j.message || j.hint)) || '';
+    let t;
+    if (code === 'PGRST202' || /Could not find the function/i.test(msg)) t = 'In Supabase fehlt die Funktion „' + fn + '“. Führe supabase_setup.sql vollständig aus: alles markieren (Strg+A) und auf Run klicken.';
+    else if (code === 'PGRST205' || /relation .* does not exist/i.test(msg)) t = 'In Supabase fehlt eine Tabelle (' + msg.slice(0, 100) + '). Führe supabase_setup.sql vollständig aus.';
+    else t = 'Fehler ' + r.status + (code ? ' (' + code + ')' : '') + ': ' + msg.slice(0, 160);
+    throw new Error(t);
   }
   if (j && j.error) { const er = new Error(ERR[j.error] || j.error); er.code = j.error; throw er; }
   return j;
@@ -1471,18 +1475,22 @@ function setMode(k) {
   $('#cer').textContent = '';
 }
 async function diag() {
-  const out = $('#cdiag'), L = [];
+  const out = $('#cdiag'), L = [], show = () => { out.textContent = L.join('\n'); };
   out.textContent = 'Teste …';
-  const step = async (label, f) => {
-    try { L.push(label + ': ' + await f()); } catch (e) { L.push(label + ': Fehler, ' + (e && e.message || e)); }
-    out.textContent = L.join('\n');
-  };
-  await step('Server erreichbar', async () => { const r = await fetch(SB.url + '/rest/v1/', { headers: { apikey: SB.key } }); return 'ja, Status ' + r.status; });
-  await step('Datenbank eingerichtet', async () => {
-    const r = await fetch(SB.url + '/rest/v1/rpc/app_login', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_user: '__test__', p_pass: '' }) });
-    const t = await r.text();
-    return r.ok ? 'ja' : 'nein, Status ' + r.status + ' ' + t.slice(0, 140);
-  });
+  try { const r = await fetch(SB.url + '/rest/v1/', { headers: { apikey: SB.key } }); L.push('Server erreichbar: ja, Status ' + r.status); }
+  catch (e) { L.push('Server erreichbar: Fehler, ' + ((e && e.message) || e)); }
+  show();
+  const T = { app_register: { p_user: 'ab', p_pass: '' }, app_login: { p_user: '__test__', p_pass: '' }, app_get: { p_token: 'x' }, app_put: { p_token: 'x', p_data: {}, p_prev: null }, app_setpass: { p_token: 'x', p_old: '', p_new: '' }, app_logout: { p_token: 'x' } };
+  for (const fn of Object.keys(T)) {
+    try {
+      const r = await fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(T[fn]) });
+      const t = await r.text();
+      L.push('Funktion ' + fn + ': ' + (r.ok ? 'vorhanden' : 'FEHLT oder defekt, Status ' + r.status + ' ' + t.slice(0, 110)));
+    } catch (e) { L.push('Funktion ' + fn + ': Fehler, ' + ((e && e.message) || e)); }
+    show();
+  }
+  if (L.every(x => !/FEHLT|Fehler/.test(x))) L.push('Alles in Ordnung.');
+  show();
 }
 function cloudInit() {
   $('#cl').onclick = () => { md.close(); $('#cer').textContent = ''; $('#cer2').textContent = ''; cloudView(); $('#cld').showModal(); };
