@@ -1368,9 +1368,9 @@ async function rpc(fn, args) {
   if (j && j.error) { const er = new Error(ERR[j.error] || j.error); er.code = j.error; throw er; }
   return j;
 }
-async function pull() { const j = await rpc('app_get', { p_token: sess.tk }); return j.row || null; }
+async function pull() { const j = await rpc('zt_get', { p_token: sess.tk }); return j.row || null; }
 async function put(row, data) {
-  const j = await rpc('app_put', { p_token: sess.tk, p_data: data, p_prev: row ? row.updated_at : null });
+  const j = await rpc('zt_put', { p_token: sess.tk, p_data: data, p_prev: row ? row.updated_at : null });
   return j.conflict ? null : { updated_at: j.updated_at };
 }
 const snap = () => ({ v: 1, own, goals, custom, deleted, gone, design });
@@ -1444,7 +1444,7 @@ async function cAuth(kind) {
   try {
     const last = ld('zeiten-syncname-v1', '');
     if (last && last.toLowerCase() !== name.toLowerCase() && !confirm('Dieses Gerät war bisher mit dem Cloud-Namen „' + last + '“ verbunden. Die Zeiten auf diesem Gerät werden jetzt mit „' + name + '“ zusammengeführt. Fortfahren?')) return;
-    const j = await rpc(kind === 'in' ? 'app_login' : 'app_register', { p_user: name, p_pass: pw });
+    const j = await rpc(kind === 'in' ? 'zt_login' : 'zt_register', { p_user: name, p_pass: pw });
     sess = { name: j.name, tk: j.token, np: !j.has_pass };
     sv('zeiten-cloud-v2', sess);
     sv('zeiten-syncname-v1', j.name);
@@ -1477,16 +1477,19 @@ function setMode(k) {
 async function diag() {
   const out = $('#cdiag'), L = [], show = () => { out.textContent = L.join('\n'); };
   out.textContent = 'Teste …';
-  try { const r = await fetch(SB.url + '/rest/v1/', { headers: { apikey: SB.key } }); L.push('Server erreichbar: ja, Status ' + r.status); }
-  catch (e) { L.push('Server erreichbar: Fehler, ' + ((e && e.message) || e)); }
+  try {
+    const r = await fetch(SB.url + '/rest/v1/', { headers: { apikey: SB.key } });
+    L.push('Server erreichbar: ja' + (r.status === 401 || r.status === 403 ? ' (Status ' + r.status + ' ist hier normal)' : ', Status ' + r.status));
+  } catch (e) { L.push('Server erreichbar: Fehler, ' + ((e && e.message) || e)); }
   show();
-  const T = { app_register: { p_user: 'ab', p_pass: '' }, app_login: { p_user: '__test__', p_pass: '' }, app_get: { p_token: 'x' }, app_put: { p_token: 'x', p_data: {}, p_prev: null }, app_setpass: { p_token: 'x', p_old: '', p_new: '' }, app_logout: { p_token: 'x' } };
+  const T = { zt_register: { p_user: 'ab', p_pass: '' }, zt_login: { p_user: '__test__', p_pass: '' }, zt_get: { p_token: 'x' }, zt_put: { p_token: 'x', p_data: {}, p_prev: null }, zt_setpass: { p_token: 'x', p_old: '', p_new: '' }, zt_logout: { p_token: 'x' }, zt_check: {} };
   for (const fn of Object.keys(T)) {
+    const label = fn === 'zt_check' ? 'Tabellen und Spalten' : 'Funktion ' + fn;
     try {
       const r = await fetch(SB.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(T[fn]) });
       const t = await r.text();
-      L.push('Funktion ' + fn + ': ' + (r.ok ? 'vorhanden' : 'FEHLT oder defekt, Status ' + r.status + ' ' + t.slice(0, 110)));
-    } catch (e) { L.push('Funktion ' + fn + ': Fehler, ' + ((e && e.message) || e)); }
+      L.push(label + ': ' + (r.ok ? (fn === 'zt_check' ? 'in Ordnung' : 'vorhanden') : 'FEHLT oder defekt, Status ' + r.status + ' ' + t.slice(0, 120)));
+    } catch (e) { L.push(label + ': Fehler, ' + ((e && e.message) || e)); }
     show();
   }
   if (L.every(x => !/FEHLT|Fehler/.test(x))) L.push('Alles in Ordnung.');
@@ -1505,7 +1508,7 @@ function cloudInit() {
     const er = $('#cer2');
     er.textContent = '';
     try {
-      const j = await rpc('app_setpass', { p_token: sess.tk, p_old: $('#cpo').value, p_new: $('#cpn').value });
+      const j = await rpc('zt_setpass', { p_token: sess.tk, p_old: $('#cpo').value, p_new: $('#cpn').value });
       sess.np = !j.has_pass;
       sv('zeiten-cloud-v2', sess);
       $('#cpo').value = '';
@@ -1524,7 +1527,7 @@ function cloudInit() {
     cstat = '';
     cloudView();
     toast('Cloud-Sync ist aus');
-    try { await rpc('app_logout', { p_token: tk }); } catch (e) {}
+    try { await rpc('zt_logout', { p_token: tk }); } catch (e) {}
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   addEventListener('online', () => syncNow());
