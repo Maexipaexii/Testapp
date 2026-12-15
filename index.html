@@ -176,17 +176,34 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .welcome h2{margin:4px 0 8px}
 .chk{display:flex;align-items:center;gap:12px;margin-top:16px;color:var(--ink);font-size:16px}
 #cdiag{white-space:pre-line}
+.tbtn{flex:none;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--hair);background:var(--surf);font-weight:600;font-size:14px}
+#btd,#vgd{height:90vh;height:90dvh}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 2px 8px;color:var(--mut);font-size:13px;font-weight:600;border-bottom:0}
+.cmprow{display:flex;gap:20px;margin-top:12px}
+.cmprow button{color:var(--pa);font-size:13px;font-weight:600;padding:6px 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;color:var(--pm);font-size:12px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--pt);margin-right:6px;vertical-align:middle}
+.leg span:first-child i{background:var(--pa)}
+.bend{display:flex;flex-direction:column;align-items:flex-end}
+.cg{display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:9px 8px;margin-top:18px;font-variant-numeric:tabular-nums;align-items:baseline}
+.cg .h{color:var(--mut);font-size:12px;font-weight:600}
+.cg span{font-family:var(--serif);font-size:16px}
+.cg .up{color:var(--bad)}
+.cg .dn{color:var(--ac)}
+.cg .ln{grid-column:1/-1;border-top:1px solid var(--hair);height:0;padding:0}
+.cg .sum{font-weight:700}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <div class="pill" id="bahn" role="group" aria-label="Bahn"><button data-b="Langbahn">Langbahn</button><button data-b="Kurzbahn">Kurzbahn</button></div>
+    <button class="tbtn" id="tb">Bestzeiten</button>
     <button class="round" id="menu" aria-label="Einstellungen">⋯</button>
   </div>
   <div class="trow"><nav id="tabs" role="tablist" aria-label="Strecke"></nav><button id="mbtn" class="mbtn" aria-pressed="false">Wettkämpfe</button></div>
   <section id="hero"></section>
-  <div class="flt"><select id="fy" aria-label="Jahr"></select><input id="fq" type="search" placeholder="Wettkampf suchen" autocomplete="off"></div>
+  <div class="flt"><select id="fy" aria-label="Saison"></select><input id="fq" type="search" placeholder="Wettkampf suchen" autocomplete="off"></div>
   <div class="bar"><span id="count"></span><div class="pill" role="group" aria-label="Sortierung"><button data-m="best">Beste Zeit</button><button data-m="date">Neueste</button></div></div>
   <ul id="list"></ul>
 </main>
@@ -279,6 +296,20 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   </div>
   <button type="button" class="link wide" id="ctest">Verbindung testen</button>
   <p class="hint" id="cdiag"></p>
+</dialog>
+
+<dialog id="btd" aria-labelledby="bth">
+  <header><h2 id="bth">Bestzeiten</h2><button type="button" id="btc" class="link">Schließen</button></header>
+  <label>Zeitraum<select id="bts"></select></label>
+  <div id="bto"></div>
+</dialog>
+
+<dialog id="vgd" aria-labelledby="vgh">
+  <header><h2 id="vgh">Rennen vergleichen</h2><button type="button" id="vgc" class="link">Schließen</button></header>
+  <p class="hint" id="vgt"></p>
+  <label>Rennen A<select id="vga"></select></label>
+  <label>Rennen B<select id="vgb"></select></label>
+  <div id="vgo"></div>
 </dialog>
 
 <dialog id="rnd" aria-labelledby="rnh">
@@ -376,6 +407,8 @@ const fmt = s => {
   return m ? m + ':' + (r.length < 5 ? '0' + r : r) : r;
 };
 const fmtDate = iso => iso.split('-').reverse().join('.');
+const seasonStart = iso => { const y = +iso.slice(0, 4), m = +iso.slice(5, 7); return m >= 9 ? y : y - 1; };
+const seasonLabel = s => s + '/' + String((s + 1) % 100).padStart(2, '0');
 const sgn = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2).replace('.', ',');
 const mask = t => {
   const d = t.replace(/\D/g, '').replace(/^0+/, '').slice(0, 5);
@@ -400,25 +433,42 @@ const toast = m => {
   tt = setTimeout(() => t.classList.remove('on'), 3500);
 };
 
-let cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false, ncT = false, bahn = (DATA.find(isVis) || {}).bahn || 'Langbahn';
+let cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false, ncT = false, cmp = false, bahn = (DATA.find(isVis) || {}).bahn || 'Langbahn';
 const tabs = $('#tabs'), fy = $('#fy'), fq = $('#fq');
 
 /* Verlauf als Diagramm */
-function chart(all, goal) {
-  const pts = all.map(r => ({ t: Date.parse(r.d), e: r.e, d: r.d, k: rk(r), row: r })).sort((a, b) => a.t - b.t || a.k - b.k);
-  if (pts.length < 2) return null;
-  const W = 320, H = 92, p = 6, t0 = pts[0].t, t1 = pts[pts.length - 1].t;
-  const es = pts.map(q => q.e), lo = Math.min(...es, goal || Infinity), hi = Math.max(...es, goal || 0);
-  const X = (t, k) => (p + (t1 > t0 ? (t - t0) / (t1 - t0) : .5) * (W - 2 * p) + (k - 1) * 3.5).toFixed(1);
-  const Y = e => (p + (e - lo) / (hi - lo || 1) * (H - 2 * p)).toFixed(1);
-  const bi = es.indexOf(Math.min(...es));
-  const g = goal ? '<line x1="' + p + '" x2="' + (W - p) + '" y1="' + Y(goal) + '" y2="' + Y(goal) + '" stroke="var(--pt)" stroke-opacity=".5" stroke-dasharray="3 5"/>' : '';
-  const dots = pts.map((q, i) => '<circle cx="' + X(q.t, q.k) + '" cy="' + Y(q.e) + '" r="' + (i === bi ? 5 : q.k === 0 ? 3 : 2.5) + '" fill="' + (i === bi ? 'var(--pa)' : q.k === 0 ? 'var(--pn)' : 'var(--pt)') + '"' + (q.k === 0 && i !== bi ? ' stroke="var(--pt)" stroke-width="1.4"' : '') + '/>').join('');
-  const leg = pts.some(q => q.k !== 1) ? '<span>○ V   ● F</span>' : '';
-  const my = d => d.slice(5, 7) + '.' + d.slice(0, 4);
-  const html = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Verlauf der Endzeiten"><polyline points="' + pts.map(q => X(q.t, q.k) + ',' + Y(q.e)).join(' ') + '" fill="none" stroke="var(--pa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".8"/>' + g + dots + '<g class="mk"><line y1="0" y2="' + H + '"/><circle r="6.5"/></g></svg><div class="axis"><span>' + my(pts[0].d) + '</span>' + leg + '<span>' + my(pts[pts.length - 1].d) + '</span></div>';
-  pts.forEach(q => { q.x = +X(q.t, q.k); q.y = +Y(q.e); });
-  return { html, pts, W };
+function chart(all, goal, cmp) {
+  const rows = all.map(r => ({ t: Date.parse(r.d), e: r.e, d: r.d, k: rk(r), row: r, s: seasonStart(r.d) }));
+  if (rows.length < 2) return null;
+  const seasons = [...new Set(rows.map(q => q.s))].sort((a, b) => b - a);
+  const use = !!cmp && seasons.length > 1, W = 320, H = 92, p = 6, OP = [.9, .5, .32, .2];
+  const es = rows.map(q => q.e), lo = Math.min(...es, goal || Infinity), hi = Math.max(...es, goal || 0);
+  const Y = e => p + (e - lo) / (hi - lo || 1) * (H - 2 * p), lines = [], shown = seasons.slice(0, 4);
+  let X, axis = '', leg = '';
+  if (!use) {
+    const pts = rows.slice().sort((a, b) => a.t - b.t || a.k - b.k), t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+    X = q => p + (t1 > t0 ? (q.t - t0) / (t1 - t0) : .5) * (W - 2 * p) + (q.k - 1) * 3.5;
+    lines.push(pts);
+    const my = d => d.slice(5, 7) + '.' + d.slice(0, 4);
+    axis = '<span>' + my(pts[0].d) + '</span>' + (pts.some(q => q.k !== 1) ? '<span>○ V   ● F</span>' : '') + '<span>' + my(pts[pts.length - 1].d) + '</span>';
+  } else {
+    X = q => p + Math.max(0, Math.min(1, (q.t - Date.UTC(q.s, 8, 1)) / (365 * 864e5))) * (W - 2 * p) + (q.k - 1) * 2.5;
+    shown.forEach(sn => lines.push(rows.filter(q => q.s === sn).sort((a, b) => a.t - b.t || a.k - b.k)));
+    axis = '<span>Sep</span><span>Dez</span><span>Mär</span><span>Jun</span><span>Aug</span>';
+    leg = '<div class="leg">' + shown.map((sn, i) => '<span><i style="opacity:' + OP[i] + '"></i>' + seasonLabel(sn) + '</span>').join('') + '</div>';
+  }
+  const flat = [].concat(...lines);
+  flat.forEach(q => { q.x = +X(q).toFixed(1); q.y = +Y(q.e).toFixed(1); });
+  const bestE = Math.min(...flat.map(q => q.e)), bestPt = flat.find(q => q.e === bestE);
+  const g = goal ? '<line x1="' + p + '" x2="' + (W - p) + '" y1="' + Y(goal).toFixed(1) + '" y2="' + Y(goal).toFixed(1) + '" stroke="var(--pt)" stroke-opacity=".5" stroke-dasharray="3 5"/>' : '';
+  const polys = lines.map((ln, i) => '<polyline points="' + ln.map(q => q.x + ',' + q.y).join(' ') + '" fill="none" stroke="' + (i ? 'var(--pt)' : 'var(--pa)') + '" stroke-width="' + (i ? 1.6 : 2) + '" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="' + OP[i] + '"/>').join('');
+  const dots = lines.map((ln, i) => ln.map(q => {
+    if (q === bestPt) return '<circle cx="' + q.x + '" cy="' + q.y + '" r="5" fill="var(--pa)"/>';
+    const ring = !use && q.k === 0;
+    return '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (use ? (i ? 1.8 : 2.4) : ring ? 3 : 2.5) + '" fill="' + (ring ? 'var(--pn)' : 'var(--pt)') + '"' + (ring ? ' stroke="var(--pt)" stroke-width="1.4"' : '') + (use ? ' fill-opacity="' + OP[i] + '"' : '') + '/>';
+  }).join('')).join('');
+  const html = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Verlauf der Endzeiten">' + polys + g + dots + '<g class="mk"><line y1="0" y2="' + H + '"/><circle r="6.5"/></g></svg><div class="axis">' + axis + '</div>' + leg;
+  return { html, pts: flat, W, H, cmp: use, seasons: seasons.length };
 }
 
 /* Diagramm: Finger drauflegen und wischen */
@@ -431,15 +481,16 @@ function scrub(box, c) {
   const hide = () => { mk.style.opacity = 0; tip.classList.remove('on'); };
   const go = e => {
     clearTimeout(hideT);
-    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W;
-    const q = c.pts.reduce((a, p) => Math.abs(p.x - x) < Math.abs(a.x - x) ? p : a);
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W, y = (e.clientY - r.top) / r.height * c.H;
+    const d2 = p => (p.x - x) ** 2 + (c.cmp ? (p.y - y) ** 2 : 0);
+    const q = c.pts.reduce((a, p) => (d2(p) < d2(a) ? p : a));
     mk.style.transform = 'translate(' + q.x + 'px,0)';
     dot.style.transform = 'translate(0,' + q.y + 'px)';
     if (!mk.classList.contains('mv')) { mk.getBoundingClientRect(); mk.classList.add('mv'); }
     mk.style.opacity = 1;
     const w = q.row, b = el('b', '', fmt(q.e));
     b.append(' ', el('small', '', q.e === best ? 'Bestzeit' : '+' + (q.e - best).toFixed(2).replace('.', ',')));
-    tip.replaceChildren(b, el('span', '', w.w + (w.rd ? ' ' + w.rd : '') + ', ' + fmtDate(w.d)));
+    tip.replaceChildren(b, el('span', '', w.w + (w.rd ? ' ' + w.rd : '') + ', ' + fmtDate(w.d) + (c.cmp ? ', Saison ' + seasonLabel(q.s) : '')));
     tip.classList.add('on');
     tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, q.x / c.W * r.width - tip.offsetWidth / 2)) + 'px';
   };
@@ -517,8 +568,12 @@ function render() {
   const sub = el('div', 'sub', best.w);
   if (best.rd) sub.append(' ', el('b', 'rd', best.rd));
   panel.append(el('div', 'lbl', 'Bestzeit'), el('div', 'big', fmt(best.e)), sub, el('div', 'sub2', fmtDate(best.d)));
-  const c = chart(all, goals[gkey(s)]);
+  const c = chart(all, goals[gkey(s)], cmp);
   if (c) { const d = el('div', 'chart'); d.innerHTML = c.html; scrub(d, c); panel.append(d); }
+  const cr = el('div', 'cmprow');
+  if (c && c.seasons > 1) { const b1 = el('button', '', cmp ? 'Gesamtverlauf' : 'Saisons vergleichen'); b1.onclick = () => { cmp = !cmp; render(); }; cr.append(b1); }
+  if (all.length > 1) { const b2 = el('button', '', 'Rennen vergleichen'); b2.onclick = () => openCompare(s); cr.append(b2); }
+  if (cr.children.length) panel.append(cr);
   const st = el('div', 'stats');
   stats(s, all, best).forEach(x => {
     const t = el(x.act ? 'button' : 'div', 'st');
@@ -533,20 +588,32 @@ function render() {
   ul.classList.toggle('in', anim);
   anim = false;
 
-  const ys = [...new Set(all.map(r => r.d.slice(0, 4)))].sort().reverse();
+  const ys = [...new Set(all.map(r => String(seasonStart(r.d))))].sort().reverse();
   if (!ys.includes(fyv)) fyv = '';
   fy.replaceChildren();
-  [['', 'Alle Jahre']].concat(ys.map(y => [y, y])).forEach(([v, t]) => { const o = el('option', '', t); o.value = v; fy.append(o); });
+  [['', 'Alle Saisons']].concat(ys.map(y => [y, 'Saison ' + seasonLabel(+y)])).forEach(([v, t]) => { const o = el('option', '', t); o.value = v; fy.append(o); });
   fy.value = fyv;
   const q = fqv.trim().toLowerCase();
-  const vis = all.filter(r => (!fyv || r.d.startsWith(fyv)) && (!q || (r.w + ' ' + rdw(r)).toLowerCase().includes(q)));
+  const vis = all.filter(r => (!fyv || String(seasonStart(r.d)) === fyv) && (!q || (r.w + ' ' + rdw(r)).toLowerCase().includes(q)));
   $('#count').textContent = vis.length === all.length ? all.length + ' Zeiten' : vis.length + ' von ' + all.length + ' Zeiten';
   if (!vis.length) ul.append(el('li', 'hint', 'Keine Zeiten gefunden.'));
 
   vis.sort(mode === 'best'
     ? (a, b) => a.e - b.e || b.d.localeCompare(a.d)
     : (a, b) => b.d.localeCompare(a.d) || rk(b) - rk(a) || a.e - b.e);
+  const ss = {};
+  vis.forEach(r => { const k = seasonStart(r.d), o = ss[k] = ss[k] || { n: 0, b: Infinity }; o.n++; o.b = Math.min(o.b, r.e); });
+  let lastS = null;
   vis.forEach((r, ri) => {
+    if (mode === 'date') {
+      const k = seasonStart(r.d);
+      if (k !== lastS) {
+        lastS = k;
+        const sh = el('li', 'sh');
+        sh.append(el('span', '', 'Saison ' + seasonLabel(k)), el('span', '', ss[k].n + (ss[k].n === 1 ? ' Zeit' : ' Zeiten') + ', beste ' + fmt(ss[k].b)));
+        ul.append(sh);
+      }
+    }
     const li = el('li');
     li.style.setProperty('--i', Math.min(ri, 10));
     const open = r.v.some(x => x != null) || r.id;
@@ -1299,6 +1366,83 @@ function migrate() {
   sv(K('zeiten-start-v1'), true);
   store();
 }
+
+/* Rennvergleich */
+let vgS = null, vgR = [];
+function openCompare(s) {
+  vgS = s;
+  vgR = rowsOf(s).slice().sort((a, b) => b.d.localeCompare(a.d) || rk(b) - rk(a) || a.e - b.e);
+  const best = bestOf(vgR), recent = vgR.find(r => r !== best) || vgR[0];
+  $('#vgt').textContent = s.title + ' ' + s.bahn;
+  [$('#vga'), $('#vgb')].forEach(sel => {
+    sel.replaceChildren();
+    vgR.forEach((r, i) => opt(sel, i, fmtDate(r.d) + ' ' + r.w + (r.rd ? ' ' + r.rd : '') + ', ' + fmt(r.e)));
+  });
+  $('#vga').value = vgR.indexOf(best);
+  $('#vgb').value = vgR.indexOf(recent);
+  drawCompare();
+  $('#vgd').showModal();
+}
+function drawCompare() {
+  const o = $('#vgo'), s = vgS, A = vgR[+$('#vga').value], B = vgR[+$('#vgb').value];
+  o.replaceChildren();
+  const ix = s.cols.map((c, i) => (/^Split \d+$/.test(c) ? i : -1)).filter(i => i >= 0), g = el('div', 'cg');
+  ['Abschnitt', 'A', 'B', 'Diff', 'Gesamt'].forEach(t => g.append(el('b', 'h', t)));
+  let ca = 0, cb = 0, any = false;
+  const dcell = d => el('span', Number.isFinite(d) ? (d > 0 ? 'up' : d < 0 ? 'dn' : '') : '', Number.isFinite(d) ? sgn(d) : '–');
+  ix.forEach((i, k) => {
+    const a = A.v[i], b = B.v[i], ok = Number.isFinite(a) && Number.isFinite(b);
+    ca = ok ? ca + a : NaN;
+    cb = ok ? cb + b : NaN;
+    if (ok) any = true;
+    g.append(el('span', '', (k + 1) * 50 + 'm'), el('span', '', Number.isFinite(a) ? fmt(a) : '–'), el('span', '', Number.isFinite(b) ? fmt(b) : '–'), dcell(ok ? Math.round((b - a) * 100) / 100 : NaN), dcell(Number.isFinite(ca) && Number.isFinite(cb) ? Math.round((cb - ca) * 100) / 100 : NaN));
+  });
+  g.append(el('i', 'ln'));
+  g.append(el('span', 'sum', 'Endzeit'), el('span', 'sum', fmt(A.e)), el('span', 'sum', fmt(B.e)), dcell(Math.round((B.e - A.e) * 100) / 100), el('span', ''));
+  o.append(g, el('p', 'hint', (any || !ix.length ? '' : 'Bei diesen Rennen fehlen die Zwischenzeiten. ') + 'Diff ist B minus A. Ein Minus bedeutet: B war schneller.'));
+}
+$('#vga').onchange = drawCompare;
+$('#vgb').onchange = drawCompare;
+$('#vgc').onclick = () => $('#vgd').close();
+
+/* Bestzeitentafel */
+const SO = ['Freistil', 'Rücken', 'Brust', 'Schmetterling', 'Lagen'];
+const sortKey = t => { const i = SO.findIndex(x => t.includes(x)); return (i < 0 ? 9 : i) * 10000 + (parseInt(t, 10) || 0); };
+function drawBoard() {
+  const o = $('#bto'), per = $('#bts').value;
+  o.replaceChildren();
+  ['Langbahn', 'Kurzbahn'].forEach(bn => {
+    const items = DATA.filter(s => s.bahn === bn && isVis(s)).sort((a, b) => sortKey(a.title) - sortKey(b.title))
+      .map(s => { const all = rowsOf(s); return { s, all, pool: per === '' ? all : all.filter(r => String(seasonStart(r.d)) === per) }; })
+      .filter(x => x.pool.length);
+    if (!items.length) return;
+    o.append(el('p', 'sec', bn));
+    const ul = el('ul');
+    items.forEach(({ s, all, pool }) => {
+      const b = bestOf(pool), ob = bestOf(all), li = el('li'), btn = el('button', 'row mr'), mid = el('span', 'mid'), end = el('span', 'bend');
+      mid.append(el('span', 'n', s.title), el('span', 'd', fmtDate(b.d) + ', ' + b.w + (b.rd ? ' ' + b.rd : '')));
+      end.append(el('span', 't', fmt(b.e)));
+      if (per !== '' && ob.e !== b.e) end.append(el('span', 'd', 'gesamt ' + fmt(ob.e)));
+      btn.append(mid, end);
+      btn.onclick = () => { bahn = s.bahn; cur = DATA.indexOf(s); mview = false; anim = true; $('#btd').close(); render(); };
+      li.append(btn);
+      ul.append(li);
+    });
+    o.append(ul);
+  });
+  if (!o.children.length) o.append(el('p', 'hint', per === '' ? 'Noch keine Zeiten eingetragen.' : 'In dieser Saison gibt es noch keine Zeiten.'));
+}
+function openBoard() {
+  const ss = [...new Set(DATA.flatMap(s => rowsOf(s).map(r => seasonStart(r.d))))].sort((a, b) => b - a), sel = $('#bts');
+  sel.replaceChildren();
+  opt(sel, '', 'Alle Zeiten');
+  ss.forEach(k => opt(sel, String(k), 'Saison ' + seasonLabel(k)));
+  drawBoard();
+  $('#btd').showModal();
+}
+$('#tb').onclick = openBoard;
+$('#bts').onchange = drawBoard;
+$('#btc').onclick = () => $('#btd').close();
 
 /* Wettkampf umbenennen */
 let rnIds = [];
