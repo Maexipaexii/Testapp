@@ -201,7 +201,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pager [aria-pressed=true]{background:var(--surf);border-color:var(--hair);color:var(--ink)}
 .carousel{position:relative;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;scroll-behavior:auto;-webkit-overflow-scrolling:touch}
 .carousel::-webkit-scrollbar{display:none}
-.carousel .panel{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+.slot{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex}
+.slot>.panel{flex:1;min-width:0;display:flex;flex-direction:column}
 .grow{flex:1;min-height:12px}
 .chart{touch-action:auto}
 .ibtns{display:flex;gap:8px;flex:none;margin:0 0 6px}
@@ -214,6 +215,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .axis.mo span{flex:1;text-align:center}
 .panel.in{animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards}
 .carousel .panel{will-change:transform,opacity}
+#lview{position:relative;overflow:hidden}
+.ln{position:absolute;left:0;top:0;width:100%;will-change:transform,opacity}
 </style>
 </head>
 <body>
@@ -226,7 +229,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <section id="hero"></section>
   <div class="flt"><input id="fq" type="search" placeholder="Wettkampf suchen" autocomplete="off"></div>
   <div class="bar"><span id="count"></span><div class="pill" role="group" aria-label="Sortierung"><button data-m="best">Beste Zeit</button><button data-m="date">Neueste</button></div></div>
-  <ul id="list"></ul>
+  <div id="lview"></div>
 </main>
 <button id="add" class="fab" aria-label="Neue Zeit eintragen"></button>
 <div id="toast" class="toast" role="status"></div>
@@ -447,7 +450,7 @@ const toast = m => {
   tt = setTimeout(() => t.classList.remove('on'), 3500);
 };
 
-let cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false, ncT = false, cmp = false, lastSheet = null, card = null, bahn = (DATA.find(isVis) || {}).bahn || 'Langbahn';
+let curCtl = null, cur = 0, mode = 'best', fyv = '', fqv = '', anim = true, mview = false, ncT = false, cmp = false, lastSheet = null, card = null, bahn = (DATA.find(isVis) || {}).bahn || 'Langbahn';
 const tabs = $('#tabs'), fq = $('#fq');
 
 /* Verlauf als Diagramm */
@@ -572,126 +575,12 @@ function cardPanel(s, all, kind) {
   panel.append(st);
   return panel;
 }
-function buildHero(s, all, cardsList, ci) {
-  const wrap = el('div', 'hw'), pager = el('div', 'pager'), car = el('div', 'carousel'), cards = [];
-  cardsList.forEach((cd, i) => {
-    const p = cardPanel(s, all, cd);
-    if (anim) p.classList.add('in');
-    car.append(p);
-    cards.push(p);
-    const b = el('button', '', cd === 'all' ? 'Gesamt' : seasonLabel(cd));
-    b.setAttribute('aria-pressed', i === ci);
-    b.onclick = () => car.scrollTo({ left: cards[i].offsetLeft, behavior: 'smooth' });
-    pager.append(b);
-  });
-  wrap.append(car, pager);
-  let st;
-  car.addEventListener('scroll', () => {
-    clearTimeout(st);
-    st = setTimeout(() => {
-      const step = (cards.length > 1 && cards[1].offsetLeft - cards[0].offsetLeft) || car.clientWidth || 1;
-      const i = Math.max(0, Math.min(cards.length - 1, Math.round(car.scrollLeft / step)));
-      if (i !== ci) { card = cardsList[i]; render(); }
-    }, 90);
-  }, { passive: true });
-  const fx = () => {
-    const step = (cards.length > 1 && cards[1].offsetLeft - cards[0].offsetLeft) || car.clientWidth || 1, pos = car.scrollLeft / step;
-    cards.forEach((c, i) => {
-      const d = Math.max(-1.2, Math.min(1.2, i - pos)), a = Math.abs(d);
-      c.style.transformOrigin = d > 0 ? '0% 100%' : '100% 100%';
-      c.style.transform = a < .003 ? 'none' : 'translateY(' + (a * 12).toFixed(1) + 'px) rotate(' + (d * 11).toFixed(2) + 'deg) scale(' + (1 - Math.min(a, 1) * .05).toFixed(3) + ')';
-      c.style.opacity = (1 - Math.min(a, 1) * .4).toFixed(2);
-    });
-  };
-  let raf = 0;
-  car.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fx(); }); }, { passive: true });
-  wrap.pos = () => {
-    car.scrollLeft = cards[ci].offsetLeft;
-    fx();
-    const a = pager.children[ci];
-    pager.scrollLeft = a.offsetLeft - (pager.clientWidth - a.offsetWidth) / 2;
-  };
-  return wrap;
-}
-
-/* Kennzahlen: Ziel, Idealzeit, Hälften */
-function stats(s, all, best) {
-  const g = goals[gkey(s)];
-  const out = [{ k: 'Ziel', v: g ? fmt(g) : 'Setzen', n: g ? (best.e <= g ? 'erreicht' : 'noch ' + (best.e - g).toFixed(2).replace('.', ',')) : '', act: 1 }];
-  const ix = s.cols.map((c, i) => /^Split \d+$/.test(c) ? i : -1).filter(i => i >= 0);
-  if (ix.length > 1) {
-    const ideal = ix.reduce((a, i) => a + Math.min(...all.map(r => r.v[i]).filter(Number.isFinite)), 0);
-    if (Number.isFinite(ideal)) out.push({ k: 'Idealzeit', v: fmt(ideal), n: ideal < best.e ? sgn(ideal - best.e) : 'erreicht' });
-    if (ix.length % 2 === 0 && ix.every(i => Number.isFinite(best.v[i]))) {
-      const h = ix.length / 2, a = ix.slice(0, h).reduce((x, i) => x + best.v[i], 0), b = ix.slice(h).reduce((x, i) => x + best.v[i], 0);
-      out.push({ k: '2. Hälfte', v: sgn(b - a), n: b > a ? 'langsamer' : 'schneller' });
-    }
-  }
-  return out;
-}
-
-function render() {
-  const sh = DATA.filter(x => x.bahn === bahn && isVis(x));
-  if (!(DATA[cur] && DATA[cur].bahn === bahn && isVis(DATA[cur]))) cur = sh.length ? DATA.indexOf(sh[0]) : 0;
-  const s = DATA[cur], ul = $('#list'), hide = mview || !sh.length;
-  $$('#bahn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === bahn));
-  $('#mbtn').setAttribute('aria-pressed', mview);
-  $$('.bar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
-  tabs.hidden = !sh.length;
-  $$('.flt,.bar').forEach(x => { x.hidden = hide; });
-  const sl = tabs.scrollLeft;
-  tabs.replaceChildren();
-  sh.forEach(x => {
-    const i = DATA.indexOf(x), b = el('button', 'tab', x.title);
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', i === cur && !mview);
-    b.onclick = () => { cur = i; mview = false; anim = true; render(); };
-    tabs.append(b);
-  });
-  tabs.scrollLeft = sl;
-  const at = tabs.querySelector('[aria-selected=true]');
-  if (at) {
-    if (at.offsetLeft < tabs.scrollLeft) tabs.scrollLeft = at.offsetLeft - 2;
-    else if (at.offsetLeft + at.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = at.offsetLeft + at.offsetWidth - tabs.clientWidth + 2;
-  }
-  ul.replaceChildren();
-  if (mview) {
-    $('#hero').replaceChildren();
-    ul.classList.toggle('in', anim);
-    anim = false;
-    meets(bahn, ul);
-    return;
-  }
-  if (!sh.length) {
-    $('#hero').replaceChildren(welcome(bahn));
-    anim = false;
-    return;
-  }
-  const all = rowsOf(s);
-  if (!all.length) {
-    const bx = el('div');
-    bx.append(el('p', 'hint', 'Noch keine Zeit bei dieser Strecke. Tippe auf das Plus.'));
-    if (s.custom) { const rb = el('button', 'link', 'Strecke entfernen'); rb.onclick = () => removeSheet(s); bx.append(rb); }
-    $('#hero').replaceChildren(bx);
-    $('#count').textContent = '0 Zeiten';
-    return;
-  }
-  const seasonsAll = [...new Set(all.map(r => seasonStart(r.d)))].sort((a, b) => b - a), cardsList = ['all'].concat(seasonsAll);
-  if (s !== lastSheet) { lastSheet = s; card = null; }
-  let ci = card === null ? -1 : cardsList.indexOf(card);
-  if (ci < 0) ci = seasonsAll.length ? 1 : 0;
-  card = cardsList[ci];
-  const best = bestOf(card === 'all' ? all : all.filter(r => seasonStart(r.d) === card)), overall = bestOf(all);
-  const hw = buildHero(s, all, cardsList, ci);
-  $('#hero').replaceChildren(hw);
-  hw.pos();
-  ul.classList.toggle('in', anim);
-  anim = false;
-  const q = fqv.trim().toLowerCase();
-  const vis = all.filter(r => (card === 'all' || seasonStart(r.d) === card) && (!q || (r.w + ' ' + rdw(r)).toLowerCase().includes(q)));
-  $('#count').textContent = vis.length === all.length ? all.length + ' Zeiten' : vis.length + ' von ' + all.length + ' Zeiten';
+function buildList(s, all, kind) {
+  const rowsK = kind === 'all' ? all : all.filter(r => seasonStart(r.d) === kind);
+  const best = bestOf(rowsK), overall = bestOf(all), ul = el('ul'), q = fqv.trim().toLowerCase();
+  const vis = rowsK.filter(r => !q || (r.w + ' ' + rdw(r)).toLowerCase().includes(q));
   if (!vis.length) ul.append(el('li', 'hint', 'Keine Zeiten gefunden.'));
-
+  ul.count = vis.length;
   vis.sort(mode === 'best'
     ? (a, b) => a.e - b.e || b.d.localeCompare(a.d)
     : (a, b) => b.d.localeCompare(a.d) || rk(b) - rk(a) || a.e - b.e);
@@ -699,7 +588,7 @@ function render() {
   vis.forEach(r => { const k = seasonStart(r.d), o = ss[k] = ss[k] || { n: 0, b: Infinity }; o.n++; o.b = Math.min(o.b, r.e); });
   let lastS = null;
   vis.forEach((r, ri) => {
-    if (mode === 'date' && card === 'all') {
+    if (mode === 'date' && kind === 'all') {
       const k = seasonStart(r.d);
       if (k !== lastS) {
         lastS = k;
@@ -763,6 +652,171 @@ function render() {
     }
     ul.append(li);
   });
+  return ul;
+}
+function listFor(ctl, i) {
+  if (ctl.lists[i]) return ctl.lists[i];
+  const ul = buildList(ctl.s, ctl.all, ctl.cardsList[i]);
+  ul.classList.add('ln');
+  ul.dataset.i = i;
+  if (anim && i === ctl.ci) ul.classList.add('in');
+  ctl.lv.append(ul);
+  ctl.lists[i] = ul;
+  ctl.hs[i] = ul.offsetHeight;
+  if (ctl.ro) ctl.ro.observe(ul);
+  return ul;
+}
+function activate(ctl, i) {
+  Object.keys(ctl.lists).forEach(k => ctl.lists[k].removeAttribute('id'));
+  const u = listFor(ctl, i), n = ctl.all.length;
+  u.id = 'list';
+  $('#count').textContent = u.count === n ? n + ' Zeiten' : u.count + ' von ' + n + ' Zeiten';
+}
+function buildHero(ctl) {
+  const { s, all, cardsList } = ctl, wrap = el('div', 'hw'), pager = el('div', 'pager'), car = el('div', 'carousel'), cards = [], slots = [];
+  cardsList.forEach((cd, i) => {
+    const p = cardPanel(s, all, cd), sl = el('div', 'slot');
+    if (anim) p.classList.add('in');
+    sl.append(p);
+    car.append(sl);
+    cards.push(p);
+    slots.push(sl);
+    const b = el('button', '', cd === 'all' ? 'Gesamt' : seasonLabel(cd));
+    b.setAttribute('aria-pressed', i === ctl.ci);
+    b.onclick = () => car.scrollTo({ left: slots[i].offsetLeft, behavior: 'smooth' });
+    pager.append(b);
+  });
+  wrap.append(car, pager);
+  ctl.car = car;
+  const step = () => (slots.length > 1 && slots[1].offsetLeft - slots[0].offsetLeft) || car.clientWidth || 1;
+  ctl.fx = () => {
+    const st = step(), pos = car.scrollLeft / st;
+    cards.forEach((c, i) => {
+      const d = Math.max(-1.2, Math.min(1.2, i - pos)), a = Math.min(Math.abs(d), 1), e = a * a;
+      c.style.transformOrigin = d > 0 ? '0% 100%' : '100% 100%';
+      c.style.transform = Math.abs(d) < .003 ? 'none' : 'translate3d(0,' + (e * 10).toFixed(1) + 'px,0) rotate(' + (Math.sign(d) * e * 10).toFixed(2) + 'deg) scale(' + (1 - e * .05).toFixed(3) + ')';
+      c.style.opacity = (1 - e * .45).toFixed(2);
+    });
+    Object.keys(ctl.lists).forEach(k => {
+      const u = ctl.lists[k], d = k - pos, e = Math.min(Math.abs(d), 1) ** 2;
+      u.style.transform = 'translate3d(' + (d * st).toFixed(1) + 'px,0,0)';
+      u.style.opacity = (1 - e * .55).toFixed(2);
+      u.style.visibility = Math.abs(d) < 1.02 ? 'visible' : 'hidden';
+    });
+    const i0 = Math.max(0, Math.min(cards.length - 1, Math.floor(pos))), i1 = Math.min(cards.length - 1, i0 + 1), f = Math.max(0, Math.min(1, pos - i0)), h0 = ctl.hs[i0], h1 = ctl.hs[i1];
+    const H = h0 == null ? h1 : h1 == null ? h0 : h0 + (h1 - h0) * f;
+    if (H != null) ctl.lv.style.height = Math.round(H) + 'px';
+  };
+  ctl.settle = i => {
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    const target = slots[i].offsetLeft;
+    if (Math.abs(car.scrollLeft - target) > 2) car.scrollTo({ left: target, behavior: 'smooth' });
+    if (i === ctl.ci) return;
+    ctl.ci = i;
+    card = cardsList[i];
+    [...pager.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+    activate(ctl, i);
+    ctl.fx();
+    setTimeout(() => { [i - 1, i + 1].forEach(j => { if (j >= 0 && j < cards.length) listFor(ctl, j); }); ctl.fx(); }, 40);
+  };
+  let tmr, touching = false;
+  const run = () => { if (!touching) ctl.settle(Math.round(car.scrollLeft / step())); };
+  car.addEventListener('scroll', () => { ctl.fx(); clearTimeout(tmr); tmr = setTimeout(run, 90); }, { passive: true });
+  car.addEventListener('scrollend', run);
+  car.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  car.addEventListener('touchend', () => { touching = false; }, { passive: true });
+  car.addEventListener('touchcancel', () => { touching = false; }, { passive: true });
+  wrap.pos = () => {
+    car.scrollLeft = slots[ctl.ci].offsetLeft;
+    const a = pager.children[ctl.ci];
+    pager.scrollLeft = a.offsetLeft - (pager.clientWidth - a.offsetWidth) / 2;
+    ctl.fx();
+  };
+  return wrap;
+}
+
+/* Kennzahlen: Ziel, Idealzeit, Hälften */
+function stats(s, all, best) {
+  const g = goals[gkey(s)];
+  const out = [{ k: 'Ziel', v: g ? fmt(g) : 'Setzen', n: g ? (best.e <= g ? 'erreicht' : 'noch ' + (best.e - g).toFixed(2).replace('.', ',')) : '', act: 1 }];
+  const ix = s.cols.map((c, i) => /^Split \d+$/.test(c) ? i : -1).filter(i => i >= 0);
+  if (ix.length > 1) {
+    const ideal = ix.reduce((a, i) => a + Math.min(...all.map(r => r.v[i]).filter(Number.isFinite)), 0);
+    if (Number.isFinite(ideal)) out.push({ k: 'Idealzeit', v: fmt(ideal), n: ideal < best.e ? sgn(ideal - best.e) : 'erreicht' });
+    if (ix.length % 2 === 0 && ix.every(i => Number.isFinite(best.v[i]))) {
+      const h = ix.length / 2, a = ix.slice(0, h).reduce((x, i) => x + best.v[i], 0), b = ix.slice(h).reduce((x, i) => x + best.v[i], 0);
+      out.push({ k: '2. Hälfte', v: sgn(b - a), n: b > a ? 'langsamer' : 'schneller' });
+    }
+  }
+  return out;
+}
+
+function render() {
+  const sh = DATA.filter(x => x.bahn === bahn && isVis(x));
+  if (!(DATA[cur] && DATA[cur].bahn === bahn && isVis(DATA[cur]))) cur = sh.length ? DATA.indexOf(sh[0]) : 0;
+  const s = DATA[cur], lv = $('#lview'), hide = mview || !sh.length;
+  $$('#bahn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === bahn));
+  $('#mbtn').setAttribute('aria-pressed', mview);
+  $$('.bar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  tabs.hidden = !sh.length;
+  $$('.flt,.bar').forEach(x => { x.hidden = hide; });
+  const sl = tabs.scrollLeft;
+  tabs.replaceChildren();
+  sh.forEach(x => {
+    const i = DATA.indexOf(x), b = el('button', 'tab', x.title);
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === cur && !mview);
+    b.onclick = () => { cur = i; mview = false; anim = true; render(); };
+    tabs.append(b);
+  });
+  tabs.scrollLeft = sl;
+  const at = tabs.querySelector('[aria-selected=true]');
+  if (at) {
+    if (at.offsetLeft < tabs.scrollLeft) tabs.scrollLeft = at.offsetLeft - 2;
+    else if (at.offsetLeft + at.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = at.offsetLeft + at.offsetWidth - tabs.clientWidth + 2;
+  }
+  if (curCtl && curCtl.ro) curCtl.ro.disconnect();
+  curCtl = null;
+  lv.replaceChildren();
+  lv.style.height = '';
+  if (mview) {
+    $('#hero').replaceChildren();
+    const ul = el('ul');
+    ul.id = 'list';
+    ul.classList.toggle('in', anim);
+    lv.append(ul);
+    anim = false;
+    meets(bahn, ul);
+    return;
+  }
+  if (!sh.length) {
+    $('#hero').replaceChildren(welcome(bahn));
+    anim = false;
+    return;
+  }
+  const all = rowsOf(s);
+  if (!all.length) {
+    const bx = el('div');
+    bx.append(el('p', 'hint', 'Noch keine Zeit bei dieser Strecke. Tippe auf das Plus.'));
+    if (s.custom) { const rb = el('button', 'link', 'Strecke entfernen'); rb.onclick = () => removeSheet(s); bx.append(rb); }
+    $('#hero').replaceChildren(bx);
+    $('#count').textContent = '0 Zeiten';
+    return;
+  }
+  const seasonsAll = [...new Set(all.map(r => seasonStart(r.d)))].sort((a, b) => b - a), cardsList = ['all'].concat(seasonsAll);
+  if (s !== lastSheet) { lastSheet = s; card = null; }
+  let ci = card === null ? -1 : cardsList.indexOf(card);
+  if (ci < 0) ci = seasonsAll.length ? 1 : 0;
+  card = cardsList[ci];
+  if (curCtl && curCtl.ro) curCtl.ro.disconnect();
+  const ctl = curCtl = { s, all, cardsList, ci, lv, lists: {}, hs: {}, ro: null };
+  if (window.ResizeObserver) ctl.ro = new ResizeObserver(es => { es.forEach(en => { ctl.hs[+en.target.dataset.i] = en.target.offsetHeight; }); ctl.fx(); });
+  const hw = buildHero(ctl);
+  $('#hero').replaceChildren(hw);
+  [ci - 1, ci, ci + 1].forEach(j => { if (j >= 0 && j < cardsList.length) listFor(ctl, j); });
+  activate(ctl, ci);
+  hw.pos();
+  anim = false;
 }
 
 $$('#bahn button').forEach(b => {
